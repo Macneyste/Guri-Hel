@@ -90,7 +90,13 @@
     "none": "No results",
     "noneHint": "Clear the selection or choose another city.",
     "more": "Load more",
-    "mapUnavailable": "The map is not available yet. The full list works."
+    "mapUnavailable": "The map is not available yet. The full list works.",
+    "words": "Words",
+    "wordsHint": "Example: House Hodan",
+    "livingRooms": "Living rooms",
+    "kitchens": "Kitchens",
+    "area": "Floor area (m²)",
+    "areaOrder": "The smallest area must be below the largest."
   },
   "map": {
     "label": "Property map",

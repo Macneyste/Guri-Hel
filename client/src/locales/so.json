@@ -90,7 +90,13 @@
     "none": "Hanti lama helin",
     "noneHint": "Ka saar xulashada ama dooro magaalo kale.",
     "more": "Soo rar kuwo kale",
-    "mapUnavailable": "Khariidadda weli lama heli karo. Liiska oo dhan waad isticmaali kartaa."
+    "mapUnavailable": "Khariidadda weli lama heli karo. Liiska oo dhan waad isticmaali kartaa.",
+    "words": "Erayo",
+    "wordsHint": "Tusaale: Guri Hodan",
+    "livingRooms": "Qolalka fadhiga",
+    "kitchens": "Jikooyinka",
+    "area": "Cabbirka (m²)",
+    "areaOrder": "Cabbirka ugu yar waa inuu ka yaraadaa kan ugu badan."
   },
   "map": {
     "label": "Khariidadda hantida",

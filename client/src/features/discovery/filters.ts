@@ -11,6 +11,11 @@ const RULES = {
   maxPrice: /^\d{1,8}$/,
   bedrooms: /^\d$/,
   bathrooms: /^\d$/,
+  livingRooms: /^\d$/,
+  kitchens: /^\d$/,
+  minArea: /^\d{1,8}$/,
+  maxArea: /^\d{1,8}$/,
+  q: /^\S.{0,78}\S$/,
   furnished: ['true'],
   parking: ['true'],
   sort: SORTS,
@@ -51,6 +56,7 @@ export function normalize(input: Filters): Filters {
   }
   if (filters.transaction !== 'rent') delete filters.cadence;
   if (Number(filters.minPrice ?? 0) > Number(filters.maxPrice ?? Infinity)) delete filters.minPrice;
+  if (Number(filters.minArea ?? 0) > Number(filters.maxArea ?? Infinity)) delete filters.minArea;
   if (filters.sort === 'newest') delete filters.sort;
   return filters;
 }
@@ -60,5 +66,18 @@ export const toParams = (filters: Filters) => new URLSearchParams(normalize(filt
 /** Filters that live inside the dialog and are not visible on the page. */
 export const countHidden = (filters: Filters) =>
   (
-    ['district', 'cadence', 'minPrice', 'maxPrice', 'bedrooms', 'bathrooms', 'furnished'] as const
+    [
+      'district',
+      'cadence',
+      'minPrice',
+      'maxPrice',
+      'bedrooms',
+      'bathrooms',
+      'livingRooms',
+      'kitchens',
+      'minArea',
+      'maxArea',
+      'q',
+      'furnished',
+    ] as const
   ).filter((name) => filters[name]).length + (filters.parking ? 1 : 0);

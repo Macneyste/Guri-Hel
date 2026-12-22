@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button';
 import { Checkbox } from '../../ui/Checkbox';
 import { Dialog } from '../../ui/Dialog';
 import { PriceRange } from '../../ui/PriceRange';
+import { TextField } from '../../ui/TextField';
 import { Select } from '../../ui/Select';
 import type { FilterName, Filters } from './filters';
 import { districtsQuery } from './queries';
@@ -24,6 +25,8 @@ function FilterForm({ filters, onApply }: FilterFormProps) {
   const set = (name: FilterName, value: string) => setDraft({ ...draft, [name]: value });
   const wrongOrder =
     Boolean(draft.minPrice && draft.maxPrice) && Number(draft.minPrice) > Number(draft.maxPrice);
+  const wrongArea =
+    Boolean(draft.minArea && draft.maxArea) && Number(draft.minArea) > Number(draft.maxArea);
   const amounts = [
     { value: '', label: t('search.any') },
     ...[1, 2, 3, 4, 5].map((count) => ({
@@ -37,9 +40,17 @@ function FilterForm({ filters, onApply }: FilterFormProps) {
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!wrongOrder) onApply(draft);
+        if (!wrongOrder && !wrongArea) onApply({ ...draft, q: draft.q?.trim() ?? '' });
       }}
     >
+      <TextField
+        label={t('search.words')}
+        hint={t('search.wordsHint')}
+        type="search"
+        maxLength={80}
+        value={draft.q ?? ''}
+        onChange={(event) => set('q', event.target.value)}
+      />
       {filters.city && (
         <Select
           label={t('search.district')}
@@ -93,7 +104,29 @@ function FilterForm({ filters, onApply }: FilterFormProps) {
           onChange={(event) => set('bathrooms', event.target.value)}
           options={amounts}
         />
+        <Select
+          label={t('search.livingRooms')}
+          value={draft.livingRooms ?? ''}
+          onChange={(event) => set('livingRooms', event.target.value)}
+          options={amounts}
+        />
+        <Select
+          label={t('search.kitchens')}
+          value={draft.kitchens ?? ''}
+          onChange={(event) => set('kitchens', event.target.value)}
+          options={amounts}
+        />
       </div>
+      <PriceRange
+        legend={t('search.area')}
+        minLabel={t('common.minimum')}
+        maxLabel={t('common.maximum')}
+        value={{ min: draft.minArea ?? '', max: draft.maxArea ?? '' }}
+        onChange={({ min, max }) =>
+          setDraft({ ...draft, minArea: min.slice(0, 8), maxArea: max.slice(0, 8) })
+        }
+        error={wrongArea ? t('search.areaOrder') : undefined}
+      />
       <div className="grid">
         <Checkbox
           checked={draft.furnished === 'true'}
