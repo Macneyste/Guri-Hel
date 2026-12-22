@@ -16,6 +16,7 @@
     "dev": "concurrently -k -n api,web \"npm run dev -w server\" \"npm run dev -w client\"",
     "env:init": "node scripts/env-init.mjs",
     "db:up": "node scripts/db-up.mjs",
+    "seed": "npm run seed -w server",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings=0",
