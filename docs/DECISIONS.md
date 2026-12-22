@@ -25,3 +25,15 @@ It uses Docker when available and otherwise starts an installed `mongod`. Data i
 ## 6. Missing development secrets are generated for one run
 
 The server starts with no `.env` file, but sessions then end at each restart. `npm run env:init` writes permanent development secrets. Production refuses to start without real ones.
+
+## 7. Native controls come before Radix
+
+The brief suggests Radix primitives. The browser already provides a modal dialog with focus trapping, radio groups, checkboxes and a select with a familiar picker on phones. Using them keeps the download small for slow connections. Tabs and the combobox follow the ARIA patterns and have keyboard tests. Radix stays an option if a later component needs behaviour that the browser lacks.
+
+## 8. A tab appears only when its page works
+
+The brief defines five tabs. Showing them all now would lead to empty pages, so each one is added in the milestone that builds it.
+
+## 9. NODE_ENV stays out of .env
+
+Vite reads `NODE_ENV` from `.env` and then builds the client in development mode, which shipped the UI kit and a larger bundle. The build now stops in that case, and a script scans every build for secrets and source maps.

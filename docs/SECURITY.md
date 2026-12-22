@@ -38,16 +38,17 @@ Guest, customer, owner, agent, admin and super admin, plus outside attackers, sc
 
 Only controls that exist in the code are listed. Later milestones extend this table.
 
-| Control                                               | Code                                                                  | Test                                           |
-| ----------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
-| Production refuses unsafe settings                    | `server/src/config/env.ts`                                            | `server/src/config/env.test.ts`                |
-| Errors reveal no internals                            | `server/src/middleware/errors.ts`                                     | `server/test/app.test.ts`                      |
-| Logs redact personal data and leave out query strings | `server/src/config/logger.ts`, `server/src/middleware/request-log.ts` | `server/src/config/logger.test.ts` (redaction) |
-| Content Security Policy and other headers             | `server/src/middleware/security-headers.ts`                           | `server/test/app.test.ts`                      |
-| 100 KB JSON body limit                                | `server/src/app.ts`                                                   | `server/test/app.test.ts`                      |
-| Query operators are neutralized                       | `server/src/config/database.ts`                                       | Added with the first models in M2              |
-| Client cannot import server code                      | `eslint.config.js`                                                    | `npm run lint`                                 |
-| Dependencies wait 7 days and run no install scripts   | `.npmrc`                                                              | `npm ci` in CI                                 |
+| Control                                                        | Code                                                                  | Test                                           |
+| -------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| Production refuses unsafe settings                             | `server/src/config/env.ts`                                            | `server/src/config/env.test.ts`                |
+| Errors reveal no internals                                     | `server/src/middleware/errors.ts`                                     | `server/test/app.test.ts`                      |
+| Logs redact personal data and leave out query strings          | `server/src/config/logger.ts`, `server/src/middleware/request-log.ts` | `server/src/config/logger.test.ts` (redaction) |
+| Content Security Policy and other headers                      | `server/src/middleware/security-headers.ts`                           | `server/test/app.test.ts`                      |
+| 100 KB JSON body limit                                         | `server/src/app.ts`                                                   | `server/test/app.test.ts`                      |
+| Query operators are neutralized                                | `server/src/config/database.ts`                                       | Added with the first models in M2              |
+| Client build holds no secrets, source maps or development code | `scripts/check-client-build.mjs`, `client/vite.config.ts`             | Runs in every `npm run build`                  |
+| Client cannot import server code                               | `eslint.config.js`                                                    | `npm run lint`                                 |
+| Dependencies wait 7 days and run no install scripts            | `.npmrc`                                                              | `npm ci` in CI                                 |
 
 ## Password length
 
