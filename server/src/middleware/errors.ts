@@ -66,7 +66,7 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
       message: failure.message,
       ...(failure.fields && { fields: failure.fields }),
     },
-    requestId: String(req.id),
+    requestId: typeof req.id === 'string' ? req.id : 'unknown',
   };
   res.status(STATUS[failure.code]).set('Cache-Control', 'no-store').json(body);
 };
