@@ -1,3 +1,4 @@
+import { setTimeout as wait } from 'node:timers/promises';
 import mongoose from 'mongoose';
 import type { Env } from './env.js';
 
@@ -23,10 +24,9 @@ export async function disconnectDatabase(): Promise<void> {
 export async function isDatabaseReady(): Promise<boolean> {
   const { db } = mongoose.connection;
   if (mongoose.connection.readyState !== mongoose.ConnectionStates.connected || !db) return false;
-  try {
-    await db.command({ ping: 1 }, { timeoutMS: 2_000 });
-    return true;
-  } catch {
-    return false;
-  }
+  const ping = db.command({ ping: 1 }).then(
+    () => true,
+    () => false,
+  );
+  return Promise.race([ping, wait(2_000, false, { ref: false })]);
 }
