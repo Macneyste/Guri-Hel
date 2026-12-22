@@ -2,6 +2,26 @@
 
 Newest milestone first. "Passed" means the command was run and its result was seen.
 
+## M2: discovery (in progress)
+
+What works: 14 cities, 90 demo listings, list, filters, sorting, paging, city counts, listing details, and an API for map pins and clusters. A guest finds GH-000130 in the browser through Garoowe, Kiro, Guri.
+
+| Check                     | Result                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm test`                | 88 tests passed, including the location leak scan and hostile input                                     |
+| Browser tests             | All 32 passed after two test mistakes were corrected: 30 in the full run, then the discovery file again |
+| List and map totals       | Equal for 9 different searches, through the API                                                         |
+| First JavaScript download | 192 KB compressed, target 250 KB                                                                        |
+
+Still missing before the gate:
+
+- The map in the browser. It needs a Mapbox public token to be checked against the live service.
+- Filters for amenities, living rooms, kitchens, area, verified agents, radius and polygon, plus sorting by nearest and text suggestions. Word search exists in the API but has no field on the page.
+- Demo agents, owners, customers and projects. Their models come in M3 to M7.
+- Photos and the floor plan of GH-000130, which come with uploads in M4.
+
+**Next task:** the map view behind an adapter, with an honest message when no token is set.
+
 ## M1: design system (gate passed on 22 December 2026)
 
 What works: color tokens in both themes, self-hosted fonts, Somali and English, a responsive shell, settings for language and theme, all primitive components from the brief, and a development-only `/ui-kit` page.
