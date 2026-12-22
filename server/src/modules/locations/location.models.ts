@@ -46,6 +46,7 @@ const districtSchema = new Schema(
     city: { type: Schema.Types.ObjectId, ref: 'City', required: true },
     slug: { type: String, required: true },
     name: localized,
+    center: { type: pointSchema },
   },
   { timestamps: true },
 );

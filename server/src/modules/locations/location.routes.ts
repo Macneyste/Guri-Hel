@@ -27,7 +27,11 @@ export function locationRoutes(): Router {
     if (!city) throw new AppError('NOT_FOUND', 'This city does not exist.');
     const districts = await DistrictModel.find({ city: city._id }).sort({ slug: 1 }).lean();
     res.json({
-      data: districts.map(({ slug, name }) => ({ slug, name: { so: name.so, en: name.en } })),
+      data: districts.map(({ slug, name, center }) => ({
+        slug,
+        name: { so: name.so, en: name.en },
+        center: center ? toPoint(center) : null,
+      })),
       meta: {},
     });
   });
