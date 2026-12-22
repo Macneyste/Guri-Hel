@@ -100,6 +100,8 @@ describe('finding a listing', () => {
     { bedrooms: '3' },
     { furnished: 'true' },
     { q: 'Garoowe' },
+    { livingRooms: '1', kitchens: '1' },
+    { minArea: '100', maxArea: '400' },
     { bbox: '48.3,8.2,48.7,8.6' },
   ])('gives the list and the map the same listings for %j', async (query) => {
     const cards = await listAll(query);
@@ -111,6 +113,16 @@ describe('finding a listing', () => {
     expect(map.data.pins.map((pin) => pin.code).sort()).toEqual(
       cards.map((card) => card.code).sort(),
     );
+  });
+
+  it('keeps to the floor area and to listings that hold every word', async () => {
+    for (const card of await listAll({ minArea: '100', maxArea: '400' })) {
+      expect(card.areaM2).toBeGreaterThanOrEqual(100);
+      expect(card.areaM2).toBeLessThanOrEqual(400);
+    }
+    const words = await listAll({ q: 'guri hodan garoowe' });
+    expect(words.map((card) => card.code)).toContain('GH-000130');
+    for (const card of words) expect(card.title.so).toMatch(/Hodan, Garoowe/);
   });
 
   it('returns nothing for a city that does not exist', async () => {
@@ -258,7 +270,7 @@ describe('hostile input', () => {
   });
 
   it('treats text search input as words only', async () => {
-    for (const q of ['{"$gt":""}', '.*', '(a+)+$', '$where']) {
+    for (const q of ['{"$gt":""}', '""', '-guri', '.*', '(a+)+$', '$where']) {
       expect((await get('/properties', { q })).status).toBe(200);
     }
   });

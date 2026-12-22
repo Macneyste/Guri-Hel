@@ -18,6 +18,15 @@ export function publiclyVisible(now = new Date()): PropertyFilter {
   return { status: 'published', expiresAt: op({ $gt: now }) };
 }
 
+/** Quoted words must all match. Without quotes MongoDB returns listings with any one of them. */
+const everyWord = (text: string) =>
+  text
+    .replace(/["\\]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => `"${word}"`)
+    .join(' ');
+
 type Filters = Omit<ListQuery, 'sort' | 'cursor' | 'limit'> & { sort?: Sort };
 
 /**
@@ -44,9 +53,17 @@ export async function buildFilter(query: Filters | MapQuery): Promise<PropertyFi
   if (query.cadence) filter.cadence = query.cadence;
   if (query.bedrooms) filter.bedrooms = op({ $gte: query.bedrooms });
   if (query.bathrooms) filter.bathrooms = op({ $gte: query.bathrooms });
+  if (query.livingRooms) filter.livingRooms = op({ $gte: query.livingRooms });
+  if (query.kitchens) filter.kitchens = op({ $gte: query.kitchens });
+  if (query.minArea !== undefined || query.maxArea !== undefined) {
+    filter.areaM2 = op({
+      ...(query.minArea !== undefined && { $gte: query.minArea }),
+      ...(query.maxArea !== undefined && { $lte: query.maxArea }),
+    });
+  }
   if (query.furnished) filter.furnished = true;
   if (query.parking) filter.parking = true;
-  if (query.q) filter.$text = op({ $search: query.q });
+  if (query.q) filter.$text = op({ $search: everyWord(query.q) });
 
   const { minPrice, maxPrice } = query;
   const sort = 'sort' in query ? query.sort : undefined;
