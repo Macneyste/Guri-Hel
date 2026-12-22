@@ -13,7 +13,7 @@ const serverCode = {
 };
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/coverage/**', 'docs/reference/**'] },
+  { ignores: ['**/dist/**', '**/coverage/**', '.local/**', 'docs/reference/**'] },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
