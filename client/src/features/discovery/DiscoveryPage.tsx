@@ -30,8 +30,8 @@ export function DiscoveryPage() {
   const listings = useInfiniteQuery(listingsQuery(filters));
 
   const update = (change: Filters) =>
-    void setParams(toParams({ ...filters, ...change }), { preventScrollReset: true });
-  const clear = () => void setParams({}, { preventScrollReset: true });
+    setParams(toParams({ ...filters, ...change }), { preventScrollReset: true });
+  const clear = () => setParams({}, { preventScrollReset: true });
 
   const cards = listings.data?.pages.flatMap((page) => page.data) ?? [];
   const total = listings.data?.pages[0]?.meta.total;
