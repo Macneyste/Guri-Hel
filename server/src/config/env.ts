@@ -15,6 +15,10 @@ const PLACEHOLDER = /change[-_ ]?me|example|placeholder|secret123|your[-_ ]/i;
 
 const optionalSecret = z.string().min(MIN_SECRET_LENGTH).optional();
 
+/** True for "https://host" with no path, wildcard or trailing slash. */
+const isExactOrigin = (value: string) =>
+  /^https?:/.test(value) && URL.parse(value)?.origin === value;
+
 const originList = z
   .string()
   .default('')
@@ -24,7 +28,7 @@ const originList = z
       .map((item) => item.trim())
       .filter(Boolean),
   )
-  .pipe(z.array(z.url({ protocol: /^https?$/ }).refine((url) => new URL(url).origin === url)));
+  .pipe(z.array(z.string().refine(isExactOrigin, 'must be exact http(s) origins')));
 
 const rawSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
