@@ -239,7 +239,10 @@ export const citiesResponseSchema = z.strictObject({
   data: z.array(citySchema),
   meta: z.strictObject({}),
 });
+/** Null when nobody has given the district a place on the map yet. */
+export const districtSchema = placeSchema.extend({ center: pointSchema.nullable() });
+export type District = z.infer<typeof districtSchema>;
 export const districtsResponseSchema = z.strictObject({
-  data: z.array(placeSchema),
+  data: z.array(districtSchema),
   meta: z.strictObject({}),
 });
