@@ -27,6 +27,11 @@ export default tseslint.config(
     },
   },
   {
+    // Mongoose types plain schema options and filters as class instances, but its API takes literals.
+    files: ['server/src/modules/**/*.ts'],
+    rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' },
+  },
+  {
     files: ['**/*.test.ts', 'server/test/**/*.ts'],
     rules: {
       // supertest types a response body as any; tests parse it with the shared schemas.
