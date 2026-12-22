@@ -7,7 +7,7 @@ import { publicLocation } from '../modules/properties/public-location.js';
 import { CITIES, KINDS } from './seed-data.js';
 
 const FIRST_CODE = 100;
-const LISTING_COUNT = 90;
+const LISTING_COUNT = 150;
 const DAY_MS = 86_400_000;
 
 /** The same numbers on every run, so running the seed twice changes nothing visible. */
@@ -55,16 +55,21 @@ export async function runSeed(env: Env): Promise<{ cities: number; listings: num
     (await CityModel.find().select('slug').lean()).map((record) => [record.slug, record._id]),
   );
   const districts = CITIES.flatMap((entry) =>
-    entry.districts.map((name) => ({ city: cityIds.get(entry.slug), slug: slugify(name), name })),
+    entry.districts.map(({ name, center }) => ({
+      city: cityIds.get(entry.slug),
+      slug: slugify(name.so),
+      name,
+      ...(center && { center: { type: 'Point' as const, coordinates: center } }),
+    })),
   );
   await DistrictModel.bulkWrite(
-    districts.flatMap(({ city, slug, name }) =>
+    districts.flatMap(({ city, slug, ...fields }) =>
       city
         ? [
             {
               updateOne: {
                 filter: { city, slug },
-                update: { $set: { name: { so: name, en: name } } },
+                update: { $set: fields },
                 upsert: true,
               },
             },
@@ -87,30 +92,35 @@ export async function runSeed(env: Env): Promise<{ cities: number; listings: num
     const code = `GH-${String(FIRST_CODE + index).padStart(6, '0')}`;
     // The example listing from the brief has fixed values.
     const isExample = code === 'GH-000130';
-    // Half of the listings are in the two largest demo cities.
-    const place =
-      isExample || index % 4 === 1 ? at(CITIES, 1) : at(CITIES, index % 4 === 0 ? 0 : index);
+    // Four in five listings are in Mogadishu, the launch city. The shift by tens spreads every
+    // category over both groups.
+    const elsewhere = (index + Math.floor(index / 10)) % 5 === 4;
+    const place = isExample
+      ? at(CITIES, 1)
+      : at(CITIES, elsewhere ? 1 + (Math.floor(index / 5) % (CITIES.length - 1)) : 0);
     const kind = isExample ? at(KINDS, 0) : at(KINDS, index);
     const deal = isExample ? at(kind.prices, 0) : at(kind.prices, Math.floor(index / KINDS.length));
-    const districtName = isExample ? 'Hodan' : at(place.districts, between(0, 9));
+    const placed = place.districts.filter((entry) => entry.center);
+    const area = isExample
+      ? at(place.districts, 0)
+      : at(placed.length > 0 ? placed : place.districts, between(0, 999));
+    // A district is about one kilometre wide, a city about three.
+    const [center, spread] = area.center ? [area.center, 0.005] : [place.center, 0.03];
     // Every status appears, and most listings are published.
     const status: ListingStatus =
       isExample || index % 3 !== 2 ? 'published' : at(LISTING_STATUSES, Math.floor(index / 3));
     const privacyMode = isExample ? 'exact' : at(PRIVACY_MODES, index);
     const privateLocation: Point = {
       type: 'Point',
-      coordinates: [
-        place.center[0] + (random() - 0.5) * 0.03,
-        place.center[1] + (random() - 0.5) * 0.03,
-      ],
+      coordinates: [center[0] + (random() - 0.5) * spread, center[1] + (random() - 0.5) * spread],
     };
     const publishedAt = new Date(now - (isExample ? 1 : between(1, 40)) * DAY_MS);
     const title = {
-      so: `${kind.name.so} ku yaalla ${districtName}, ${place.name.so}`,
-      en: `${kind.name.en} in ${districtName}, ${place.name.en}`,
+      so: `${kind.name.so} ku yaalla ${area.name.so}, ${place.name.so}`,
+      en: `${kind.name.en} in ${area.name.en}, ${place.name.en}`,
     };
     const city = cityIds.get(place.slug);
-    const district = city && districtIds.get(`${city.toHexString()}/${slugify(districtName)}`);
+    const district = city && districtIds.get(`${city.toHexString()}/${slugify(area.name.so)}`);
     if (!city || !district) throw new Error(`Unknown place for ${code}`);
 
     const bedrooms = kind.category === 'room' || kind.category === 'hotel' ? 1 : between(2, 6);

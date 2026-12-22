@@ -1,33 +1,72 @@
 import type { Cadence, Category, Localized, Transaction } from '@gurihel/shared';
 
+interface SeedDistrict {
+  name: Localized;
+  /** Where demo listings go. Without it, no listing is placed there. */
+  center?: [longitude: number, latitude: number];
+}
+
 interface SeedCity {
   slug: string;
   name: Localized;
   aliases: string[];
   center: [longitude: number, latitude: number];
-  districts: string[];
+  districts: SeedDistrict[];
 }
 
 const city = (
   so: string,
   en: string,
   center: [number, number],
-  districts: string[],
+  districts: (string | SeedDistrict)[],
   aliases: string[] = [],
 ): SeedCity => ({
   slug: so.toLowerCase(),
   name: { so, en },
   aliases: so === en ? aliases : [en, ...aliases],
   center,
-  districts,
+  districts: districts.map((entry) =>
+    typeof entry === 'string' ? { name: { so: entry, en: entry } } : entry,
+  ),
 });
 
+const district = (so: string, en: string, center?: [number, number]): SeedDistrict => ({
+  name: { so, en },
+  ...(center && { center }),
+});
+
+/**
+ * Mogadishu is the launch city, so it comes first and has every district. District centers are
+ * from OpenStreetMap. Add another city by adding one entry here.
+ */
 export const CITIES: SeedCity[] = [
   city(
     'Muqdisho',
     'Mogadishu',
     [45.3182, 2.0469],
-    ['Hodan', 'Waaberi', 'Wadajir', 'Xamar Weyne'],
+    [
+      district('Hodan', 'Hodan', [45.3061, 2.039]),
+      district('Waaberi', 'Waberi', [45.3217, 2.0311]),
+      district('Wadajir', 'Wadajir', [45.2852, 2.0262]),
+      district('Dharkenley', 'Dharkenley', [45.2642, 2.0315]),
+      district('Dayniile', 'Daynile', [45.2853, 2.0576]),
+      district('Warta Nabadda', 'Warta Nabada', [45.3319, 2.0525]),
+      district('Hawl Wadaag', 'Hawl Wadag', [45.3234, 2.0503]),
+      district('Xamar Jajab', 'Hamar Jajab', [45.3291, 2.0291]),
+      district('Xamar Weyne', 'Hamar Weyne', [45.3387, 2.0331]),
+      district('Boondheere', 'Bondhere', [45.3412, 2.0462]),
+      district('Kaaraan', 'Karan', [45.368, 2.051]),
+      district('Yaaqshiid', 'Yaqshid', [45.3449, 2.0569]),
+      district('Heliwaa', 'Heliwa', [45.3867, 2.0838]),
+      district('Kaxda', 'Kahda', [45.2347, 2.0274]),
+      district('Shibis', 'Shibis', [45.3499, 2.0474]),
+      district('Cabdicasiis', 'Abdiaziz', [45.36, 2.0404]),
+      district('Shangaani', 'Shangani', [45.3476, 2.036]),
+      // Districts since 2024. OpenStreetMap does not show them yet, so they have no center.
+      district('Gubadley', 'Gubadley'),
+      district('Daarusalaam', 'Darussalam'),
+      district('Garasbaaley', 'Garasbaley'),
+    ],
     ['Xamar'],
   ),
   city('Garoowe', 'Garowe', [48.4845, 8.4054], ['Hodan', 'Waaberi', 'Israac', 'Waaciye']),
