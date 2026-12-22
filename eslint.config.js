@@ -18,7 +18,9 @@ export default tseslint.config(
   {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.strictTypeChecked],
-    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
     rules: {
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
@@ -47,7 +49,10 @@ export default tseslint.config(
   },
   {
     files: ['shared/src/**/*.ts'],
-    rules: forbid(serverCode, { group: ['**/client/**', 'react'], message: 'shared/ stays neutral.' }),
+    rules: forbid(serverCode, {
+      group: ['**/client/**', 'react'],
+      message: 'shared/ stays neutral.',
+    }),
   },
   { files: ['**/*.{js,mjs}'], languageOptions: { globals: globals.node } },
 );
