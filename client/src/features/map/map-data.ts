@@ -1,4 +1,4 @@
-import type { MapResponse, Pin } from '@gurihel/shared';
+import type { District, MapResponse, Pin } from '@gurihel/shared';
 
 /** The same limit as the server: a wider view is sent without an area. */
 const MAX_DEGREES = 30;
@@ -42,3 +42,22 @@ export function toFeatures(data: MapResponse['data'] | undefined, label: (pin: P
   };
 }
 export type MapFeatures = ReturnType<typeof toFeatures>;
+
+export const toAreas = (
+  districts: District[] | undefined,
+  label: (district: District) => string,
+) => ({
+  type: 'FeatureCollection' as const,
+  features: (districts ?? []).flatMap((district) =>
+    district.center
+      ? [
+          {
+            type: 'Feature' as const,
+            geometry: district.center,
+            properties: { label: label(district) },
+          },
+        ]
+      : [],
+  ),
+});
+export type MapAreas = ReturnType<typeof toAreas>;

@@ -100,12 +100,17 @@
   },
   "map": {
     "label": "Property map",
-    "satellite": "Satellite",
     "searchArea": "Search this area",
     "clearArea": "Clear the area",
     "selected": "Selected properties",
     "showMap": "Map",
-    "showList": "List"
+    "showList": "List",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "north": "Point north",
+    "locate": "Show my location",
+    "fullscreen": "Full screen",
+    "closeFullscreen": "Leave full screen"
   },
   "transaction": {
     "rent": "Rent",

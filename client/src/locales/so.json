@@ -100,12 +100,17 @@
   },
   "map": {
     "label": "Khariidadda hantida",
-    "satellite": "Dayax-gacmeed",
     "searchArea": "Ka raadi aaggan",
     "clearArea": "Ka saar aagga",
     "selected": "Hantida la doortay",
     "showMap": "Khariidad",
-    "showList": "Liis"
+    "showList": "Liis",
+    "zoomIn": "Soo dhowee",
+    "zoomOut": "Fogee",
+    "north": "Waqooyi u jeedi",
+    "locate": "Muuji goobtayda",
+    "fullscreen": "Shaashad buuxda",
+    "closeFullscreen": "Ka bax shaashadda buuxda"
   },
   "transaction": {
     "rent": "Kiro",

@@ -1,17 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
-import { Layers, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormat } from '../../lib/format';
-import { useTheme } from '../../lib/use-theme';
 import { Button } from '../../ui/Button';
 import { IconButton } from '../../ui/IconButton';
 import { Skeleton } from '../../ui/States';
 import type { Filters } from '../discovery/filters';
-import { mapQuery } from '../discovery/queries';
+import { districtsQuery, mapQuery } from '../discovery/queries';
 import { PropertyCard } from '../properties/PropertyCard';
 import { listingQuery } from '../properties/queries';
-import { toBbox, toFeatures, type Camera } from './map-data';
+import { toAreas, toBbox, toFeatures, type Camera } from './map-data';
 
 // The map library is larger than the rest of the app, so it loads only when a map is shown.
 const MapCanvas = lazy(() => import('./MapCanvas'));
@@ -26,18 +25,23 @@ function Preview({ code }: { code: string }) {
 }
 
 interface MapPanelProps {
-  token: string;
   filters: Filters;
   center: [number, number] | undefined;
+  /** Show the whole country instead of one city. */
+  national: boolean;
   onSearchArea: (bbox: string) => void;
   onUnavailable: () => void;
 }
 
-export function MapPanel({ token, filters, center, onSearchArea, onUnavailable }: MapPanelProps) {
+export function MapPanel({
+  filters,
+  center,
+  national,
+  onSearchArea,
+  onUnavailable,
+}: MapPanelProps) {
   const { t } = useTranslation();
-  const { amount, period } = useFormat();
-  const [theme] = useTheme();
-  const [satellite, setSatellite] = useState(false);
+  const { amount, period, words } = useFormat();
   const [selected, setSelected] = useState<string[]>([]);
   const [moved, setMoved] = useState<Camera>();
   const [camera, setCamera] = useState<Camera>();
@@ -53,31 +57,37 @@ export function MapPanel({ token, filters, center, onSearchArea, onUnavailable }
     () => toFeatures(data, (pin) => amount(pin.priceMinor) + period(pin.cadence)),
     [data, amount, period],
   );
+  const districts = useQuery(districtsQuery(filters.city)).data;
+  const areas = useMemo(
+    () => toAreas(districts, (district) => words(district.name)),
+    [districts, words],
+  );
   const area = moved && toBbox(moved);
 
   return (
     <div className="relative size-full overflow-hidden rounded-card border border-line bg-surface">
       <Suspense fallback={<Skeleton className="size-full" />}>
         <MapCanvas
-          token={token}
-          look={satellite ? 'satellite' : theme}
           features={features}
+          areas={areas}
           selected={selected}
           center={center}
+          national={national}
           label={t('map.label')}
+          buttons={{
+            zoomIn: t('map.zoomIn'),
+            zoomOut: t('map.zoomOut'),
+            north: t('map.north'),
+            locate: t('map.locate'),
+            fullscreen: t('map.fullscreen'),
+            closeFullscreen: t('map.closeFullscreen'),
+          }}
           onMove={setMoved}
           onSelect={setSelected}
           onUnavailable={onUnavailable}
         />
       </Suspense>
       <div className="absolute top-3 left-3 flex flex-wrap gap-2 pr-16">
-        <Button
-          icon={<Layers size={20} aria-hidden="true" />}
-          aria-pressed={satellite}
-          onClick={() => setSatellite(!satellite)}
-        >
-          {t('map.satellite')}
-        </Button>
         {area && area !== filters.bbox && (
           <Button onClick={() => onSearchArea(area)}>{t('map.searchArea')}</Button>
         )}
