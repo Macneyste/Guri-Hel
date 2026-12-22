@@ -1,0 +1,148 @@
+import { randomBytes } from 'node:crypto';
+import { z } from 'zod';
+
+const MIN_SECRET_LENGTH = 32;
+const SECRET_NAMES = [
+  'JWT_ACCESS_SECRET',
+  'CSRF_SECRET',
+  'MFA_ENCRYPTION_KEY',
+  'LOCATION_PRIVACY_SECRET',
+  'ANALYTICS_HASH_SECRET',
+] as const;
+type SecretName = (typeof SECRET_NAMES)[number];
+
+const PLACEHOLDER = /change[-_ ]?me|example|placeholder|secret123|your[-_ ]/i;
+
+const optionalSecret = z.string().min(MIN_SECRET_LENGTH).optional();
+
+const originList = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.url({ protocol: /^https?$/ }).refine((url) => new URL(url).origin === url)));
+
+const rawSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+  LOG_LEVEL: z.enum(['silent', 'error', 'warn', 'info', 'debug']).optional(),
+  MONGODB_URI: z
+    .string()
+    .regex(/^mongodb(\+srv)?:\/\//)
+    .optional(),
+  PUBLIC_APP_URL: z.url({ protocol: /^https?$/ }).optional(),
+  CLIENT_URL: z.url({ protocol: /^https?$/ }).optional(),
+  CORS_ORIGINS: originList,
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  PASSWORD_MIN_LENGTH: z.coerce.number().int().min(12).max(64).default(12),
+  JWT_ACCESS_SECRET: optionalSecret,
+  CSRF_SECRET: optionalSecret,
+  MFA_ENCRYPTION_KEY: optionalSecret,
+  LOCATION_PRIVACY_SECRET: optionalSecret,
+  ANALYTICS_HASH_SECRET: optionalSecret,
+});
+
+const DEV_APP_URL = 'http://localhost:5173';
+const DEV_MONGODB_URI = 'mongodb://127.0.0.1:27018/gurihel_dev?replicaSet=rs0';
+
+export interface Env {
+  nodeEnv: 'development' | 'test' | 'production';
+  isProduction: boolean;
+  port: number;
+  logLevel: 'silent' | 'error' | 'warn' | 'info' | 'debug';
+  mongodbUri: string;
+  publicAppUrl: string;
+  clientUrl: string;
+  corsOrigins: string[];
+  trustProxyHops: number;
+  passwordMinLength: number;
+  secrets: Record<SecretName, string>;
+  /** Secrets that were missing in development and generated for this process only. */
+  generatedSecrets: SecretName[];
+}
+
+/** Lists setting names and reasons only. It never contains a setting's value. */
+export class EnvError extends Error {
+  constructor(readonly problems: string[]) {
+    super(`Invalid environment:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
+    this.name = 'EnvError';
+  }
+}
+
+export function loadEnv(source: Record<string, string | undefined>): Env {
+  // An empty line in .env means "not set".
+  const present = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
+  const parsed = rawSchema.safeParse(present);
+  if (!parsed.success) {
+    throw new EnvError(
+      parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
+    );
+  }
+  const raw = parsed.data;
+  const isProduction = raw.NODE_ENV === 'production';
+
+  const problems = isProduction ? findProductionProblems(raw) : [];
+  if (problems.length > 0) throw new EnvError(problems);
+
+  const generatedSecrets: SecretName[] = [];
+  const secrets = Object.fromEntries(
+    SECRET_NAMES.map((name) => {
+      const value = raw[name];
+      if (value) return [name, value];
+      generatedSecrets.push(name);
+      return [name, randomBytes(32).toString('base64')];
+    }),
+  ) as Record<SecretName, string>;
+
+  const publicAppUrl = raw.PUBLIC_APP_URL ?? DEV_APP_URL;
+  return {
+    nodeEnv: raw.NODE_ENV,
+    isProduction,
+    port: raw.PORT,
+    logLevel: raw.LOG_LEVEL ?? (raw.NODE_ENV === 'test' ? 'silent' : 'info'),
+    mongodbUri: raw.MONGODB_URI ?? DEV_MONGODB_URI,
+    publicAppUrl,
+    clientUrl: raw.CLIENT_URL ?? publicAppUrl,
+    corsOrigins: raw.CORS_ORIGINS,
+    trustProxyHops: raw.TRUST_PROXY_HOPS,
+    passwordMinLength: raw.PASSWORD_MIN_LENGTH,
+    secrets,
+    generatedSecrets,
+  };
+}
+
+function findProductionProblems(raw: z.infer<typeof rawSchema>): string[] {
+  const problems: string[] = [];
+  if (!raw.MONGODB_URI) problems.push('MONGODB_URI: required in production');
+  if (!raw.PUBLIC_APP_URL) problems.push('PUBLIC_APP_URL: required in production');
+
+  for (const name of ['PUBLIC_APP_URL', 'CLIENT_URL'] as const) {
+    if (raw[name] && !raw[name].startsWith('https://')) problems.push(`${name}: must use https`);
+  }
+  if (raw.CORS_ORIGINS.some((origin) => !origin.startsWith('https://'))) {
+    problems.push('CORS_ORIGINS: every origin must use https');
+  }
+
+  const seen = new Map<string, SecretName>();
+  for (const name of SECRET_NAMES) {
+    const value = raw[name];
+    if (!value) {
+      problems.push(`${name}: required in production`);
+      continue;
+    }
+    if (PLACEHOLDER.test(value) || new Set(value).size < 10) {
+      problems.push(`${name}: looks like a placeholder, generate a random value`);
+    }
+    const twin = seen.get(value);
+    if (twin) problems.push(`${name}: must differ from ${twin}`);
+    seen.set(value, name);
+  }
+  if (raw.MFA_ENCRYPTION_KEY && Buffer.from(raw.MFA_ENCRYPTION_KEY, 'base64').length !== 32) {
+    problems.push('MFA_ENCRYPTION_KEY: must be 32 random bytes in base64');
+  }
+  return problems;
+}
