@@ -6,22 +6,22 @@ Newest milestone first. "Passed" means the command was run and its result was se
 
 What works: 14 cities, 90 demo listings, list, filters, sorting, paging, city counts, listing details, and an API for map pins and clusters. A guest finds GH-000130 in the browser through Garoowe, Kiro, Guri.
 
-| Check                     | Result                                                              |
-| ------------------------- | ------------------------------------------------------------------- |
-| `npm test`                | 95 tests passed, including the location leak scan and hostile input |
-| Browser tests             | All 38 pass, including the map with a stand-in for Mapbox           |
-| List and map totals       | Equal for 9 different searches, through the API                     |
-| First JavaScript download | 192 KB compressed, target 250 KB                                    |
+| Check                     | Result                                                               |
+| ------------------------- | -------------------------------------------------------------------- |
+| `npm test`                | 101 tests passed, including the location leak scan and hostile input |
+| Browser tests             | All 39 pass, including the map with a stand-in for Mapbox            |
+| List and map totals       | Equal for 9 different searches, through the API                      |
+| First JavaScript download | 192 KB compressed, target 250 KB                                     |
 
 Still missing before the gate:
 
 - A check of the map with a real Mapbox public token. The map is built: pins, clusters, street and satellite, "search this area", preview and 38/62 layout. Four browser tests pass with a stand-in for Mapbox, so real tiles, labels and quota are not proven.
 - On phones the map opens with a button under the filters. The full-screen phone map with the floating search is not built. Neither are the tablet drawer, drawing an area and hover shared between list and map.
-- Filters for amenities, living rooms, kitchens, floor area, verified agents, radius and polygon, plus sorting by nearest and text suggestions. Word search exists in the API but has no field on the page.
+- Filters for amenities, neighborhood, verified agents, recent, radius and polygon, plus sorting by nearest and text suggestions. Words, living rooms, kitchens and floor area work.
 - Demo agents, owners, customers and projects. Their models come in M3 to M7.
 - Photos and the floor plan of GH-000130, which come with uploads in M4.
 
-**Next task:** the remaining filters, then the full-screen phone map.
+**Next task:** the full-screen phone map, then amenities and nearby search.
 
 ## M1: design system (gate passed on 22 December 2026)
 
