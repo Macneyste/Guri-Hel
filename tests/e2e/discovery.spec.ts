@@ -107,6 +107,17 @@ test('a failed request explains itself and can be retried', async ({ page }) => 
   await expect(page.getByRole('article').first()).toBeVisible();
 });
 
+test('two presses in the same moment keep both choices', async ({ page }) => {
+  await page.goto('/');
+  const house = page.getByRole('button', { name: 'Guri', exact: true });
+  await expect(house).toBeVisible();
+  await page.evaluate(() => {
+    document.querySelector<HTMLInputElement>('input[type=radio][value=rent]')?.click();
+    [...document.querySelectorAll('button')].find((item) => item.textContent === 'Guri')?.click();
+  });
+  await expect(page).toHaveURL('/?transaction=rent&type=house');
+});
+
 test('a phone shows the number of results and the first one without scrolling', async ({
   page,
 }) => {

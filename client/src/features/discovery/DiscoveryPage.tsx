@@ -34,8 +34,11 @@ export function DiscoveryPage() {
   const cities = useQuery(citiesQuery);
   const listings = useInfiniteQuery(listingsQuery(filters));
 
-  const update = (change: Filters) =>
-    setParams(toParams({ ...filters, ...change }), { preventScrollReset: true });
+  // Reads the address now, not the last render, so two quick presses keep both choices.
+  const update = (change: Filters) => {
+    const latest = readFilters(new URLSearchParams(window.location.search));
+    setParams(toParams({ ...latest, ...change }), { preventScrollReset: true });
+  };
   const clear = () => setParams({}, { preventScrollReset: true });
 
   const cards = listings.data?.pages.flatMap((page) => page.data) ?? [];
@@ -181,8 +184,8 @@ export function DiscoveryPage() {
           <ul
             aria-busy={listings.isPlaceholderData}
             className={cx(
-              'grid gap-4 aria-busy:opacity-60 md:grid-cols-2',
-              mapToken && 'min-[1100px]:grid-cols-1',
+              'grid gap-4 aria-busy:opacity-60',
+              mapToken ? 'md:max-[1099px]:grid-cols-2' : 'md:grid-cols-2',
             )}
           >
             {cards.map((listing) => (
