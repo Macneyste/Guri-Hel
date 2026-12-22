@@ -1,0 +1,27 @@
+# Decisions
+
+Newest last. Each entry says what was chosen and why.
+
+## 1. Commits go straight to `main` in small steps
+
+The owner follows the build live on GitHub and asked for many small, real commits under their own name only. Commits therefore carry no co-author lines. This also gives the authorization that section 0.7 of the brief requires before pushing to a remote.
+
+## 2. Node 24 is the target, newer versions are allowed
+
+CI and `.nvmrc` use Node 24 LTS. The development machine has Node 26, so `engines` accepts `>=24` instead of blocking it.
+
+## 3. The local database uses port 27018
+
+MongoDB must run as a replica set, because transactions need one. A standalone MongoDB is often already installed on the default port 27017, so the project uses 27018 and never touches the other server.
+
+## 4. `npm run db:up` works without Docker
+
+It uses Docker when available and otherwise starts an installed `mongod`. Data is stored in `~/.gurihel/mongodb`, outside the project, because a cloud-synced folder can corrupt live database files.
+
+## 5. Shared code is read as source in development
+
+`@gurihel/shared` exports TypeScript source under the `gurihel-source` condition and compiled files otherwise. Development needs no build step, and production runs plain JavaScript.
+
+## 6. Missing development secrets are generated for one run
+
+The server starts with no `.env` file, but sessions then end at each restart. `npm run env:init` writes permanent development secrets. Production refuses to start without real ones.
