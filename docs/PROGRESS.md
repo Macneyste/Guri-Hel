@@ -4,18 +4,20 @@ Newest milestone first. "Passed" means the command was run and its result was se
 
 ## M2: discovery (in progress)
 
-What works: 14 cities, 90 demo listings, list, filters, sorting, paging, city counts, listing details, and an API for map pins and clusters. A guest finds GH-000130 in the browser through Garoowe, Kiro, Guri.
+What works: the site opens in Mogadishu with a real, labelled OpenStreetMap map, its 20 districts and 83 public demo listings. Thirteen more cities can be chosen. List, filters, sorting, paging, city counts, listing details, map pins, preview and "search this area" work. A guest finds GH-000130 in the browser through Garoowe, Kiro, Guri.
 
 | Check                     | Result                                                               |
 | ------------------------- | -------------------------------------------------------------------- |
-| `npm test`                | 101 tests passed, including the location leak scan and hostile input |
-| Browser tests             | All 39 pass, including the map with a stand-in for Mapbox            |
+| `npm test`                | 103 tests passed, including the location leak scan and hostile input |
+| Browser tests             | All 40 pass, with a stand-in for the map service                     |
 | List and map totals       | Equal for 9 different searches, through the API                      |
 | First JavaScript download | 192 KB compressed, target 250 KB                                     |
 
 Still missing before the gate:
 
-- A check of the map with a real Mapbox public token. The map is built: pins, clusters, street and satellite, "search this area", preview and 38/62 layout. Four browser tests pass with a stand-in for Mapbox, so real tiles, labels and quota are not proven.
+- A satellite view, which needs a provider with suitable terms.
+- An automated check of the production security policy in the browser. It was checked by hand on 22 December 2026 with the live map: no violations.
+- District places for Gubadley, Daarusalaam and Garasbaaley, which OpenStreetMap does not have.
 - On phones the map opens with a button under the filters. The full-screen phone map with the floating search is not built. Neither are the tablet drawer, drawing an area and hover shared between list and map.
 - Filters for amenities, neighborhood, verified agents, recent, radius and polygon, plus sorting by nearest and text suggestions. Words, living rooms, kitchens and floor area work.
 - Demo agents, owners, customers and projects. Their models come in M3 to M7.

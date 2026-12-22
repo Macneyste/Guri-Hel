@@ -49,3 +49,11 @@ MongoDB has no Somali stemmer, so the text index uses no language. Partial words
 ## 12. Categories live in shared code for now
 
 The brief wants admins to manage categories and amenities. Until the admin area in M8, categories are a fixed list, which keeps search strict and simple.
+
+## 13. OpenFreeMap and MapLibre replace Mapbox
+
+The brief names Mapbox, which needs an account and a token. The owner asked for a real map now, so the map uses MapLibre GL with OpenFreeMap tiles made from OpenStreetMap data. It needs no key and allows commercial use. The credit line on the map is required. The service promises no uptime, so the list works without it, and `MapCanvas.tsx` is the only file to change for another provider. There is no satellite view, because no free source with suitable terms was chosen yet.
+
+## 14. Mogadishu is the launch city
+
+An address without a city opens Mogadishu, and `city=all` means the whole country. Another city needs one entry in `seed-data.ts`. District centers come from OpenStreetMap. It does not have Gubadley, Daarusalaam and Garasbaaley yet, so these three can be chosen but have no label or demo listings.
