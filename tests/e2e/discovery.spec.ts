@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 
 // These tests need the demo data from "npm run seed".
 
@@ -70,13 +70,13 @@ test('the filter dialog limits the price and shows how many filters are active',
 });
 
 test('words and floor area narrow the list', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?city=garoowe');
   await page.getByRole('button', { name: 'Shaandhaynta' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Erayo').fill(' guri hodan garoowe ');
   await dialog.getByRole('group', { name: 'Cabbirka (m²)' }).getByLabel('Ugu yar').fill('400');
   await dialog.getByRole('button', { name: 'Muuji natiijada' }).click();
-  await expect(page).toHaveURL('/?minArea=400&q=guri+hodan+garoowe');
+  await expect(page).toHaveURL('/?city=garoowe&minArea=400&q=guri+hodan+garoowe');
   await expect(page.getByRole('button', { name: 'Shaandhaynta (2)' })).toBeVisible();
   await expect(page.locator('ul[aria-busy=false]')).toBeVisible();
   await expect(page.getByRole('article').filter({ hasText: '$435/bil' })).toBeVisible();

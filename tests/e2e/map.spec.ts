@@ -1,37 +1,20 @@
-import { expect, test, type Page } from '@playwright/test';
+import { answerForMap, expect, test } from './fixtures.js';
 
-// Mapbox is replaced by an empty style, so these tests need no real token and use no quota.
-// They prove our side of the map. Real tiles are checked by hand with a real token.
-test.use({ baseURL: 'http://localhost:5174', viewport: { width: 1280, height: 800 } });
-
-async function answerForMapbox(page: Page, status = 200) {
-  await page.route(/https:\/\/(api|events)\.mapbox\.com\//, (route) => {
-    // An empty font file is valid. Labels are then blank, and pins still draw.
-    if (route.request().url().includes('/fonts/v1/')) return route.fulfill({ status, body: '' });
-    return route.fulfill({
-      status,
-      json: route.request().url().includes('/styles/v1/')
-        ? {
-            version: 8,
-            sources: {},
-            glyphs: 'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
-            layers: [{ id: 'back', type: 'background', paint: { 'background-color': '#dde5dd' } }],
-          }
-        : {},
-    });
-  });
-}
+// The map service is replaced by an empty style. Real tiles are checked by hand.
+test.use({ viewport: { width: 1280, height: 800 } });
 
 test('the map asks for the visible area and "search this area" narrows the list', async ({
   page,
 }) => {
-  await answerForMapbox(page);
   const areaAsked = page.waitForRequest((request) =>
     /properties\/map\?.*bbox=/.test(request.url()),
   );
   await page.goto('/?city=garoowe');
   await expect(page.getByRole('region', { name: 'Khariidadda hantida' })).toBeVisible();
   await areaAsked;
+  for (const name of ['Soo dhowee', 'Fogee', 'Muuji goobtayda', 'Shaashad buuxda']) {
+    await expect(page.getByRole('button', { name })).toBeVisible();
+  }
 
   // The list beside the map has one column, so long prices fit.
   const [first, second] = await Promise.all(
@@ -46,7 +29,6 @@ test('the map asks for the visible area and "search this area" narrows the list'
 });
 
 test('a press on a pin opens its property', async ({ page }) => {
-  await answerForMapbox(page);
   await page.route(/\/properties\/map\?/, (route) =>
     route.fulfill({
       json: {
@@ -58,7 +40,7 @@ test('a press on a pin opens its property', async ({ page }) => {
               priceMinor: 43500,
               currency: 'USD',
               cadence: 'month',
-              publicLocation: { type: 'Point', coordinates: [46.2, 5.8] },
+              publicLocation: { type: 'Point', coordinates: [45.3182, 2.0469] },
               approximate: false,
             },
           ],
@@ -69,7 +51,7 @@ test('a press on a pin opens its property', async ({ page }) => {
     }),
   );
   await page.goto('/');
-  const canvas = page.locator('.mapboxgl-canvas');
+  const canvas = page.locator('.maplibregl-canvas');
   await expect(canvas).toBeVisible();
   // The pin sits in the middle of the first view. It is drawn, so there is no element to wait for.
   const preview = page.getByRole('region', { name: 'Hantida la doortay' });
@@ -80,15 +62,41 @@ test('a press on a pin opens its property', async ({ page }) => {
   await expect(preview.getByRole('link')).toHaveText('Guri ku yaalla Hodan, Garoowe');
 });
 
-test('a refused token leaves the whole list and an honest message', async ({ page }) => {
-  await answerForMapbox(page, 401);
+test('a map service that is down leaves the whole list and an honest message', async ({ page }) => {
+  await answerForMap(page, 503);
   await page.goto('/');
   await expect(page.getByText('Khariidadda weli lama heli karo.')).toBeVisible();
   await expect(page.getByRole('article').first()).toBeVisible();
 });
 
+test('the map opens on Mogadishu, and another city or the whole country is one choice away', async ({
+  page,
+}) => {
+  const centerOf = async (action: () => Promise<unknown>, near: [number, number]) => {
+    const asked = page.waitForRequest((request) => {
+      const box = new URL(request.url()).searchParams.get('bbox')?.split(',').map(Number);
+      if (!request.url().includes('/properties/map') || box?.length !== 4) return false;
+      const [west = 0, south = 0, east = 0, north = 0] = box;
+      return (
+        Math.abs((west + east) / 2 - near[0]) < 0.1 && Math.abs((south + north) / 2 - near[1]) < 0.1
+      );
+    });
+    await action();
+    await asked;
+  };
+  const choose = async (name: RegExp) => {
+    await page.getByRole('combobox', { name: 'Magaalo' }).click();
+    await page.getByRole('option', { name }).click();
+  };
+  await centerOf(() => page.goto('/'), [45.3182, 2.0469]);
+  await expect(page.getByRole('combobox', { name: 'Magaalo' })).toHaveValue(/^Muqdisho/);
+  await centerOf(() => choose(/Garoowe/), [48.4845, 8.4054]);
+  await expect(page).toHaveURL('/?city=garoowe');
+  await centerOf(() => choose(/Soomaaliya oo dhan/), [46.2, 5.8]);
+  await expect(page).toHaveURL('/?city=all');
+});
+
 test('a phone switches between the list and the map', async ({ page }) => {
-  await answerForMapbox(page);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
   await expect(page.getByRole('article').first()).toBeVisible();
