@@ -98,7 +98,7 @@ export function Combobox(props: ComboboxProps) {
       >
         {matches.map((option, index) => (
           // The input keeps focus and handles every key, as the ARIA combobox pattern asks.
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
           <div
             key={option.value}
             id={`${id}-${index}`}
