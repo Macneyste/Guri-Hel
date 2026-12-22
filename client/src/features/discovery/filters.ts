@@ -23,6 +23,11 @@ const RULES = {
   bbox: /^-?\d{1,3}\.\d{4}(,-?\d{1,3}\.\d{4}){3}$/,
 } as const satisfies Record<string, RegExp | readonly string[]>;
 
+/** The city a visitor sees first. Other cities stay one choice away. */
+export const LAUNCH_CITY = 'muqdisho';
+/** In the address only: the whole country. Inside the app that is simply no city. */
+export const EVERYWHERE = 'all';
+
 export type FilterName = keyof typeof RULES;
 export type Filters = Partial<Record<FilterName, string>>;
 const NAMES = Object.keys(RULES) as FilterName[];
@@ -39,6 +44,8 @@ export function readFilters(params: URLSearchParams): Filters {
     const value = params.get(name);
     if (value !== null && isValid(name, value)) filters[name] = value;
   }
+  filters.city ??= LAUNCH_CITY;
+  if (filters.city === EVERYWHERE) delete filters.city;
   return normalize(filters);
 }
 
@@ -61,7 +68,10 @@ export function normalize(input: Filters): Filters {
   return filters;
 }
 
-export const toParams = (filters: Filters) => new URLSearchParams(normalize(filters));
+export function toParams(filters: Filters) {
+  const { city = EVERYWHERE, ...rest } = normalize(filters);
+  return new URLSearchParams({ ...(city !== LAUNCH_CITY && { city }), ...rest });
+}
 
 /** Filters that live inside the dialog and are not visible on the page. */
 export const countHidden = (filters: Filters) =>

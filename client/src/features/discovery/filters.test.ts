@@ -18,7 +18,7 @@ describe('search filters in the address', () => {
     'city=<script>',
     'minPrice=100',
     'sort=price_asc',
-    'district=hodan',
+    'city=all&district=hodan',
     'transaction=sale&cadence=night',
     'transaction=rent&minPrice=900&maxPrice=100',
     'bedrooms=-1',
@@ -30,8 +30,16 @@ describe('search filters in the address', () => {
     'bbox=48.6000,8.3000,48.4000,8.5000',
     'bbox=-90.0000,-60.0000,90.0000,60.0000',
   ])('turns the broken search "%s" into one the server accepts', (query) => {
-    const params = Object.fromEntries(toParams(read(query)));
-    expect(listQuerySchema.safeParse(params).success).toBe(true);
+    const filters = read(query);
+    expect(read(toParams(filters).toString())).toEqual(filters);
+    expect(listQuerySchema.safeParse(filters).success).toBe(true);
+  });
+
+  it('starts in Mogadishu and keeps the address short', () => {
+    expect(read('')).toEqual({ city: 'muqdisho' });
+    expect(toParams(read('')).toString()).toBe('');
+    expect(read('city=all')).toEqual({});
+    expect(toParams({}).toString()).toBe('city=all');
   });
 
   it('counts the filters a visitor cannot see on the page', () => {

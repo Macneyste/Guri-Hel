@@ -16,11 +16,15 @@ import { cx } from '../../ui/cx';
 import { MapPanel } from '../map/MapPanel';
 import { PropertyCard } from '../properties/PropertyCard';
 import { FilterDialog } from './FilterDialog';
-import { countHidden, readFilters, toParams, type Filters } from './filters';
+import {
+  countHidden,
+  EVERYWHERE,
+  LAUNCH_CITY,
+  readFilters,
+  toParams,
+  type Filters,
+} from './filters';
 import { citiesQuery, listingsQuery } from './queries';
-
-const EVERYWHERE = 'all';
-const MAP_TOKEN = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN as string | undefined;
 
 export function DiscoveryPage() {
   const { t } = useTranslation();
@@ -44,19 +48,21 @@ export function DiscoveryPage() {
   const cards = listings.data?.pages.flatMap((page) => page.data) ?? [];
   const total = listings.data?.pages[0]?.meta.total;
   const hidden = countHidden(filters);
-  const mapToken = mapFailed ? undefined : MAP_TOKEN;
+  const hasMap = !mapFailed;
   const center = cities.data?.find((city) => city.slug === filters.city)?.center.coordinates;
   const cityOptions = [
+    ...(cities.data ?? [])
+      .toSorted((a, b) => Number(b.slug === LAUNCH_CITY) - Number(a.slug === LAUNCH_CITY))
+      .map((city) => ({
+        value: city.slug,
+        label: `${words(city.name)} (${city.listings})`,
+        aliases: city.aliases,
+      })),
     { value: EVERYWHERE, label: t('search.allCities') },
-    ...(cities.data ?? []).map((city) => ({
-      value: city.slug,
-      label: `${words(city.name)} (${city.listings})`,
-      aliases: city.aliases,
-    })),
   ];
 
   return (
-    <div className="grid gap-4" data-wide={mapToken ? true : undefined}>
+    <div className="grid gap-4" data-wide={hasMap || undefined}>
       <h1 className="text-page">{t('search.title')}</h1>
 
       <section
@@ -140,12 +146,12 @@ export function DiscoveryPage() {
         </div>
       </section>
 
-      <div className={cx(mapToken && 'grid gap-4 min-[1100px]:grid-cols-[38fr_62fr]')}>
+      <div className={cx(hasMap && 'grid gap-4 min-[1100px]:grid-cols-[38fr_62fr]')}>
         <section
           aria-label={t('search.results')}
           className={cx(
             'grid min-w-0 content-start gap-4',
-            mapToken && showsMap && 'max-[1099px]:hidden',
+            hasMap && showsMap && 'max-[1099px]:hidden',
           )}
         >
           <p role="status" className="text-title font-semibold">
@@ -153,7 +159,7 @@ export function DiscoveryPage() {
               ? listings.isPending && t('common.loading')
               : t('search.count', { count: total })}
           </p>
-          {!mapToken && <p className="text-label text-muted">{t('search.mapUnavailable')}</p>}
+          {!hasMap && <p className="text-label text-muted">{t('search.mapUnavailable')}</p>}
 
           {listings.isPending && (
             <div className="grid gap-4 md:grid-cols-2">
@@ -185,7 +191,7 @@ export function DiscoveryPage() {
             aria-busy={listings.isPlaceholderData}
             className={cx(
               'grid gap-4 aria-busy:opacity-60',
-              mapToken ? 'md:max-[1099px]:grid-cols-2' : 'md:grid-cols-2',
+              hasMap ? 'md:max-[1099px]:grid-cols-2' : 'md:grid-cols-2',
             )}
           >
             {cards.map((listing) => (
@@ -204,7 +210,7 @@ export function DiscoveryPage() {
             </Button>
           )}
         </section>
-        {mapToken && (
+        {hasMap && (
           <div
             className={cx(
               'h-[calc(100dvh-10rem)] min-[1100px]:sticky min-[1100px]:top-20 min-[1100px]:h-[calc(100dvh-6rem)]',
@@ -212,16 +218,16 @@ export function DiscoveryPage() {
             )}
           >
             <MapPanel
-              token={mapToken}
               filters={filters}
               center={center}
+              national={!filters.city}
               onSearchArea={(bbox) => update({ bbox })}
               onUnavailable={() => setMapFailed(true)}
             />
           </div>
         )}
       </div>
-      {mapToken && (
+      {hasMap && (
         <Button
           variant="primary"
           className="fixed bottom-20 left-1/2 z-10 -translate-x-1/2 shadow-float md:bottom-6 min-[1100px]:hidden"
