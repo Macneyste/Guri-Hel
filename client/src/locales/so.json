@@ -20,11 +20,6 @@
     "so": "Soomaali",
     "en": "English"
   },
-  "server": {
-    "checking": "Server-ka waa la hubinayaa…",
-    "ok": "Server-ka iyo database-ku way shaqaynayaan.",
-    "unavailable": "Server-ka lama gaari karo hadda."
-  },
   "common": {
     "loading": "Waa la soo rarayaa…",
     "retry": "Isku day mar kale",
@@ -51,10 +46,6 @@
     "PROVIDER_UNAVAILABLE": "Adeeggan hadda lama heli karo.",
     "INTERNAL": "Wax baa qaldamay. Fadlan isku day mar kale."
   },
-  "home": {
-    "title": "Raadi gurigaaga",
-    "building": "Khariidadda iyo hantida weli waa la dhisayaa."
-  },
   "more": {
     "title": "Dejinta",
     "appearance": "Muuqaalka",
@@ -64,5 +55,83 @@
     "title": "Boggan lama helin",
     "body": "Cinwaanku waa khalad ama bogga waa la raray.",
     "home": "Ku noqo hantida"
+  },
+  "search": {
+    "title": "Raadi gurigaaga",
+    "filters": "Shaandhaynta",
+    "city": "Magaalo",
+    "chooseCity": "Dooro magaalo",
+    "allCities": "Soomaaliya oo dhan",
+    "district": "Xaafad",
+    "allDistricts": "Xaafadaha oo dhan",
+    "transaction": "Nooca heshiiska",
+    "category": "Nooca hantida",
+    "all": "Dhammaan",
+    "price": "Qiimaha ($)",
+    "maxPrice": "Qiimaha ugu badan",
+    "priceNeedsDeal": "Dooro Kiro ama Iib si aad qiimaha u isbarbardhigto.",
+    "priceOrder": "Qiimaha ugu yar waa inuu ka yaraadaa kan ugu badan.",
+    "period": "Muddada",
+    "bedrooms": "Qolalka jiifka",
+    "bathrooms": "Musqulaha",
+    "any": "Wax kasta",
+    "atLeast": "{{count}} ama ka badan",
+    "furnished": "Alaab leh",
+    "parking": "Baarkin leh",
+    "sort": "Kala saar",
+    "newest": "Kuwii ugu dambeeyay",
+    "priceAsc": "Qiimaha ugu yar marka hore",
+    "priceDesc": "Qiimaha ugu badan marka hore",
+    "clear": "Ka saar xulashada",
+    "show": "Muuji natiijada",
+    "results": "Natiijooyinka",
+    "count_one": "{{count}} hanti",
+    "count_other": "{{count}} hanti",
+    "none": "Hanti lama helin",
+    "noneHint": "Ka saar xulashada ama dooro magaalo kale.",
+    "more": "Soo rar kuwo kale",
+    "mapUnavailable": "Khariidadda weli lama heli karo. Liiska oo dhan waad isticmaali kartaa."
+  },
+  "transaction": {
+    "rent": "Kiro",
+    "sale": "Iib"
+  },
+  "cadence": {
+    "month": "bil",
+    "night": "habeen"
+  },
+  "category": {
+    "house": "Guri",
+    "apartment": "Dabaq",
+    "room": "Hal qol",
+    "villa": "Villa",
+    "shop": "Dukaan",
+    "office": "Xafiis",
+    "hotel": "Hoteel",
+    "warehouse": "Bakhaar",
+    "land": "Dhul",
+    "farm": "Beer"
+  },
+  "listing": {
+    "demo": "Xog tijaabo ah",
+    "area": "{{value}} m²",
+    "bedrooms": "{{count}} qol jiif",
+    "bathrooms": "{{count}} musqulood",
+    "livingRooms": "{{count}} qol fadhi",
+    "kitchens": "{{count}} jiko",
+    "floors": "{{count}} dabaq",
+    "details": "Eeg faahfaahinta",
+    "about": "Ku saabsan hantida",
+    "features": "Faahfaahinta",
+    "noPhotos": "Sawirro weli lama soo gelin.",
+    "approximate": "Goobta la muujiyo waa qiyaas, si loo ilaaliyo cinwaanka.",
+    "code": "Koodhka",
+    "published": "La daabacay",
+    "back": "Ku noqo natiijooyinka",
+    "safety": "Ha bixin lacag ka hor intaadan guriga soo arag oo aadan hubin milkiilaha.",
+    "yes": "Haa",
+    "no": "Maya",
+    "unavailable": "Hantidan hadda lama heli karo.",
+    "unavailableHint": "Waxaa laga yaabaa in la kireeyay, la iibiyay ama waqtigeedii dhacay."
   }
 }

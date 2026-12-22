@@ -20,11 +20,6 @@
     "so": "Soomaali",
     "en": "English"
   },
-  "server": {
-    "checking": "Checking the server…",
-    "ok": "The server and database are working.",
-    "unavailable": "The server cannot be reached right now."
-  },
   "common": {
     "loading": "Loading…",
     "retry": "Try again",
@@ -51,10 +46,6 @@
     "PROVIDER_UNAVAILABLE": "This service is not available right now.",
     "INTERNAL": "Something went wrong. Please try again."
   },
-  "home": {
-    "title": "Find your home",
-    "building": "The map and listings are still being built."
-  },
   "more": {
     "title": "Settings",
     "appearance": "Appearance",
@@ -64,5 +55,83 @@
     "title": "This page was not found",
     "body": "The address is wrong or the page has moved.",
     "home": "Back to properties"
+  },
+  "search": {
+    "title": "Find your home",
+    "filters": "Filters",
+    "city": "City",
+    "chooseCity": "Choose city",
+    "allCities": "All of Somalia",
+    "district": "District",
+    "allDistricts": "All districts",
+    "transaction": "Type of deal",
+    "category": "Property type",
+    "all": "All",
+    "price": "Price ($)",
+    "maxPrice": "Maximum price",
+    "priceNeedsDeal": "Choose Rent or Sale to compare prices.",
+    "priceOrder": "The minimum price must be below the maximum.",
+    "period": "Period",
+    "bedrooms": "Bedrooms",
+    "bathrooms": "Bathrooms",
+    "any": "Any",
+    "atLeast": "{{count}} or more",
+    "furnished": "Furnished",
+    "parking": "Parking",
+    "sort": "Sort by",
+    "newest": "Newest first",
+    "priceAsc": "Lowest price first",
+    "priceDesc": "Highest price first",
+    "clear": "Clear selection",
+    "show": "Show results",
+    "results": "Results",
+    "count_one": "{{count}} property",
+    "count_other": "{{count}} properties",
+    "none": "No results",
+    "noneHint": "Clear the selection or choose another city.",
+    "more": "Load more",
+    "mapUnavailable": "The map is not available yet. The full list works."
+  },
+  "transaction": {
+    "rent": "Rent",
+    "sale": "Sale"
+  },
+  "cadence": {
+    "month": "month",
+    "night": "night"
+  },
+  "category": {
+    "house": "House",
+    "apartment": "Apartment",
+    "room": "Single room",
+    "villa": "Villa",
+    "shop": "Shop",
+    "office": "Office",
+    "hotel": "Hotel",
+    "warehouse": "Warehouse",
+    "land": "Land",
+    "farm": "Farm"
+  },
+  "listing": {
+    "demo": "Demo data",
+    "area": "{{value}} m²",
+    "bedrooms": "Bedrooms: {{count}}",
+    "bathrooms": "Bathrooms: {{count}}",
+    "livingRooms": "Living rooms: {{count}}",
+    "kitchens": "Kitchens: {{count}}",
+    "floors": "Floors: {{count}}",
+    "details": "View details",
+    "about": "About this property",
+    "features": "Details",
+    "noPhotos": "No photos have been added yet.",
+    "approximate": "The shown place is approximate, to protect the address.",
+    "code": "Code",
+    "published": "Published",
+    "back": "Back to results",
+    "safety": "Do not pay before you have seen the property and checked the owner.",
+    "yes": "Yes",
+    "no": "No",
+    "unavailable": "This property is not available now.",
+    "unavailableHint": "It may have been rented or sold, or its listing has expired."
   }
 }

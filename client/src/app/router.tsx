@@ -1,7 +1,8 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { SettingsPage } from '../features/account/SettingsPage';
+import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
+import { PropertyPage } from '../features/properties/PropertyPage';
 import { AppLayout } from './AppLayout';
-import { HomePage } from './HomePage';
 import { NotFoundPage } from './NotFoundPage';
 
 // Vite removes this branch, and the kit with it, from production builds.
@@ -19,7 +20,8 @@ export const router = createBrowserRouter([
     Component: AppLayout,
     HydrateFallback: () => null,
     children: [
-      { index: true, Component: HomePage },
+      { index: true, Component: DiscoveryPage },
+      { path: 'property/:codeSlug', Component: PropertyPage },
       { path: 'more', Component: SettingsPage },
       ...developmentRoutes,
       { path: '*', Component: NotFoundPage },
