@@ -33,6 +33,12 @@ test('the map asks for the visible area and "search this area" narrows the list'
   await expect(page.getByRole('region', { name: 'Khariidadda hantida' })).toBeVisible();
   await areaAsked;
 
+  // The list beside the map has one column, so long prices fit.
+  const [first, second] = await Promise.all(
+    [0, 1].map((index) => page.getByRole('article').nth(index).boundingBox()),
+  );
+  expect(second?.x).toBe(first?.x);
+
   await page.getByRole('button', { name: 'Ka raadi aaggan' }).click();
   await expect(page).toHaveURL(/bbox=/);
   await page.getByRole('button', { name: 'Ka saar aagga' }).click();
