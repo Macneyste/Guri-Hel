@@ -23,6 +23,9 @@ describe('search filters in the address', () => {
     'transaction=rent&minPrice=900&maxPrice=100',
     'bedrooms=-1',
     'unknown=1',
+    'bbox=1,2,3',
+    'bbox=48.6000,8.3000,48.4000,8.5000',
+    'bbox=-90.0000,-60.0000,90.0000,60.0000',
   ])('turns the broken search "%s" into one the server accepts', (query) => {
     const params = Object.fromEntries(toParams(read(query)));
     expect(listQuerySchema.safeParse(params).success).toBe(true);

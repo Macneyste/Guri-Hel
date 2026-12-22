@@ -92,6 +92,15 @@
     "more": "Load more",
     "mapUnavailable": "The map is not available yet. The full list works."
   },
+  "map": {
+    "label": "Property map",
+    "satellite": "Satellite",
+    "searchArea": "Search this area",
+    "clearArea": "Clear the area",
+    "selected": "Selected properties",
+    "showMap": "Map",
+    "showList": "List"
+  },
   "transaction": {
     "rent": "Rent",
     "sale": "Sale"

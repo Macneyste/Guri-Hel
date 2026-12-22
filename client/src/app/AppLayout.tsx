@@ -53,7 +53,11 @@ export function AppLayout() {
           </NavLink>
         ))}
       </nav>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl p-4 outline-none md:p-6">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl p-4 has-data-wide:max-w-[100rem] outline-none md:p-6"
+      >
         <ToastProvider dismissLabel={t('common.dismiss')}>
           <Outlet />
         </ToastProvider>

@@ -92,6 +92,15 @@
     "more": "Soo rar kuwo kale",
     "mapUnavailable": "Khariidadda weli lama heli karo. Liiska oo dhan waad isticmaali kartaa."
   },
+  "map": {
+    "label": "Khariidadda hantida",
+    "satellite": "Dayax-gacmeed",
+    "searchArea": "Ka raadi aaggan",
+    "clearArea": "Ka saar aagga",
+    "selected": "Hantida la doortay",
+    "showMap": "Khariidad",
+    "showList": "Liis"
+  },
   "transaction": {
     "rent": "Kiro",
     "sale": "Iib"

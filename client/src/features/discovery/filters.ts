@@ -1,4 +1,4 @@
-import { CADENCES, CATEGORIES, SORTS, TRANSACTIONS } from '@gurihel/shared';
+import { bboxSchema, CADENCES, CATEGORIES, SORTS, TRANSACTIONS } from '@gurihel/shared';
 
 /** The address bar owns the search, so a link, a refresh and the back button all keep it. */
 const RULES = {
@@ -14,6 +14,8 @@ const RULES = {
   furnished: ['true'],
   parking: ['true'],
   sort: SORTS,
+  /** The area of "search this area". A visitor's own position is never written here. */
+  bbox: /^-?\d{1,3}\.\d{4}(,-?\d{1,3}\.\d{4}){3}$/,
 } as const satisfies Record<string, RegExp | readonly string[]>;
 
 export type FilterName = keyof typeof RULES;
@@ -40,6 +42,7 @@ export function normalize(input: Filters): Filters {
   for (const name of NAMES) if (input[name]) filters[name] = input[name];
 
   if (!filters.city) delete filters.district;
+  if (!bboxSchema.safeParse(filters.bbox).success) delete filters.bbox;
   // Prices are compared only inside one kind of deal and one period.
   if (!filters.transaction) {
     delete filters.minPrice;

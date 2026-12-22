@@ -1,6 +1,6 @@
 import { CATEGORIES } from '@gurihel/shared';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { SearchX, SlidersHorizontal } from 'lucide-react';
+import { List, Map as MapIcon, SearchX, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -12,18 +12,23 @@ import { Combobox } from '../../ui/Combobox';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Select } from '../../ui/Select';
 import { EmptyState, ErrorState, Skeleton } from '../../ui/States';
+import { cx } from '../../ui/cx';
+import { MapPanel } from '../map/MapPanel';
 import { PropertyCard } from '../properties/PropertyCard';
 import { FilterDialog } from './FilterDialog';
 import { countHidden, readFilters, toParams, type Filters } from './filters';
 import { citiesQuery, listingsQuery } from './queries';
 
 const EVERYWHERE = 'all';
+const MAP_TOKEN = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN as string | undefined;
 
 export function DiscoveryPage() {
   const { t } = useTranslation();
   const { words } = useFormat();
   const [params, setParams] = useSearchParams();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
+  const [showsMap, setShowsMap] = useState(false);
 
   const filters = readFilters(params);
   const cities = useQuery(citiesQuery);
@@ -36,6 +41,8 @@ export function DiscoveryPage() {
   const cards = listings.data?.pages.flatMap((page) => page.data) ?? [];
   const total = listings.data?.pages[0]?.meta.total;
   const hidden = countHidden(filters);
+  const mapToken = mapFailed ? undefined : MAP_TOKEN;
+  const center = cities.data?.find((city) => city.slug === filters.city)?.center.coordinates;
   const cityOptions = [
     { value: EVERYWHERE, label: t('search.allCities') },
     ...(cities.data ?? []).map((city) => ({
@@ -46,7 +53,7 @@ export function DiscoveryPage() {
   ];
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" data-wide={mapToken ? true : undefined}>
       <h1 className="text-page">{t('search.title')}</h1>
 
       <section
@@ -60,7 +67,9 @@ export function DiscoveryPage() {
             options={cityOptions}
             value={filters.city ?? EVERYWHERE}
             // Another city has other districts, so an old one must not stay behind.
-            onChange={(city) => update({ city: city === EVERYWHERE ? '' : city, district: '' })}
+            onChange={(city) =>
+              update({ city: city === EVERYWHERE ? '' : city, district: '', bbox: '' })
+            }
             emptyText={t('common.noMatches')}
           />
           <SegmentedControl
@@ -107,6 +116,11 @@ export function DiscoveryPage() {
               {t('search.clear')}
             </Button>
           )}
+          {filters.bbox && (
+            <Chip selected onClick={() => update({ bbox: '' })}>
+              {t('map.clearArea')}
+            </Chip>
+          )}
           {filters.transaction && (
             <Select
               className="md:ml-auto max-md:w-full"
@@ -123,60 +137,103 @@ export function DiscoveryPage() {
         </div>
       </section>
 
-      <section aria-label={t('search.results')} className="grid gap-4">
-        <p role="status" className="text-title font-semibold">
-          {total === undefined
-            ? listings.isPending && t('common.loading')
-            : t('search.count', { count: total })}
-        </p>
-        <p className="text-label text-muted">{t('search.mapUnavailable')}</p>
+      <div className={cx(mapToken && 'grid gap-4 min-[1100px]:grid-cols-[38fr_62fr]')}>
+        <section
+          aria-label={t('search.results')}
+          className={cx(
+            'grid min-w-0 content-start gap-4',
+            mapToken && showsMap && 'max-[1099px]:hidden',
+          )}
+        >
+          <p role="status" className="text-title font-semibold">
+            {total === undefined
+              ? listings.isPending && t('common.loading')
+              : t('search.count', { count: total })}
+          </p>
+          {!mapToken && <p className="text-label text-muted">{t('search.mapUnavailable')}</p>}
 
-        {listings.isPending && (
-          <div className="grid gap-4 md:grid-cols-2">
-            {Array.from({ length: 4 }, (_item, index) => (
-              <Skeleton key={index} className="h-36" />
+          {listings.isPending && (
+            <div className="grid gap-4 md:grid-cols-2">
+              {Array.from({ length: 4 }, (_item, index) => (
+                <Skeleton key={index} className="h-36" />
+              ))}
+            </div>
+          )}
+          {listings.isError && (
+            <ErrorState
+              title={t(`errors.${errorCode(listings.error)}`)}
+              action={
+                <Button loading={listings.isFetching} onClick={() => void listings.refetch()}>
+                  {t('common.retry')}
+                </Button>
+              }
+            />
+          )}
+          {total === 0 && (
+            <EmptyState
+              title={t('search.none')}
+              icon={<SearchX size={32} aria-hidden="true" />}
+              action={<Button onClick={clear}>{t('search.clear')}</Button>}
+            >
+              {t('search.noneHint')}
+            </EmptyState>
+          )}
+          <ul
+            aria-busy={listings.isPlaceholderData}
+            className={cx(
+              'grid gap-4 aria-busy:opacity-60 md:grid-cols-2',
+              mapToken && 'min-[1100px]:grid-cols-1',
+            )}
+          >
+            {cards.map((listing) => (
+              <li key={listing.code}>
+                <PropertyCard listing={listing} />
+              </li>
             ))}
+          </ul>
+          {listings.hasNextPage && (
+            <Button
+              className="justify-self-center"
+              loading={listings.isFetchingNextPage}
+              onClick={() => void listings.fetchNextPage()}
+            >
+              {t('search.more')}
+            </Button>
+          )}
+        </section>
+        {mapToken && (
+          <div
+            className={cx(
+              'h-[calc(100dvh-10rem)] min-[1100px]:sticky min-[1100px]:top-20 min-[1100px]:h-[calc(100dvh-6rem)]',
+              !showsMap && 'max-[1099px]:hidden',
+            )}
+          >
+            <MapPanel
+              token={mapToken}
+              filters={filters}
+              center={center}
+              onSearchArea={(bbox) => update({ bbox })}
+              onUnavailable={() => setMapFailed(true)}
+            />
           </div>
         )}
-        {listings.isError && (
-          <ErrorState
-            title={t(`errors.${errorCode(listings.error)}`)}
-            action={
-              <Button loading={listings.isFetching} onClick={() => void listings.refetch()}>
-                {t('common.retry')}
-              </Button>
-            }
-          />
-        )}
-        {total === 0 && (
-          <EmptyState
-            title={t('search.none')}
-            icon={<SearchX size={32} aria-hidden="true" />}
-            action={<Button onClick={clear}>{t('search.clear')}</Button>}
-          >
-            {t('search.noneHint')}
-          </EmptyState>
-        )}
-        <ul
-          aria-busy={listings.isPlaceholderData}
-          className="grid gap-4 md:grid-cols-2 aria-busy:opacity-60"
+      </div>
+      {mapToken && (
+        <Button
+          variant="primary"
+          className="fixed bottom-20 left-1/2 z-10 -translate-x-1/2 shadow-float md:bottom-6 min-[1100px]:hidden"
+          icon={
+            showsMap ? (
+              <List size={20} aria-hidden="true" />
+            ) : (
+              <MapIcon size={20} aria-hidden="true" />
+            )
+          }
+          onClick={() => setShowsMap(!showsMap)}
         >
-          {cards.map((listing) => (
-            <li key={listing.code}>
-              <PropertyCard listing={listing} />
-            </li>
-          ))}
-        </ul>
-        {listings.hasNextPage && (
-          <Button
-            className="justify-self-center"
-            loading={listings.isFetchingNextPage}
-            onClick={() => void listings.fetchNextPage()}
-          >
-            {t('search.more')}
-          </Button>
-        )}
-      </section>
+          {t(showsMap ? 'map.showList' : 'map.showMap')}
+        </Button>
+      )}
 
       <FilterDialog
         open={dialogOpen}
