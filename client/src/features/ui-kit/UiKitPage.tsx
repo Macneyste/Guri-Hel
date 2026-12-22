@@ -5,16 +5,33 @@ import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Checkbox, Switch } from '../../ui/Checkbox';
 import { Chip } from '../../ui/Chip';
+import { Combobox } from '../../ui/Combobox';
 import { Dialog } from '../../ui/Dialog';
 import { IconButton } from '../../ui/IconButton';
+import { OtpField } from '../../ui/OtpField';
+import { Pagination } from '../../ui/Pagination';
 import { PasswordField } from '../../ui/PasswordField';
+import { PriceRange } from '../../ui/PriceRange';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Select } from '../../ui/Select';
 import { EmptyState, ErrorState, Skeleton } from '../../ui/States';
+import { Table } from '../../ui/Table';
+import { Tabs } from '../../ui/Tabs';
 import { TextField } from '../../ui/TextField';
+import { useToast } from '../../ui/Toast';
 
 const LONG = 'Guri weyn oo ku yaalla xaafadda Hodan, magaalada Garoowe, una dhow suuqa weyn';
 const CATEGORIES = ['Dhammaan', 'Guri', 'Dabaq', 'Hal qol', 'Dukaan', 'Dhul'];
+
+const CITIES = [
+  { value: 'garoowe', label: 'Garoowe', aliases: ['Garowe'] },
+  { value: 'muqdisho', label: 'Muqdisho', aliases: ['Mogadishu'] },
+  { value: 'hargeysa', label: 'Hargeysa', aliases: ['Hargeisa'] },
+];
+const ROWS = [
+  { code: 'GH-000130', place: 'Hodan', price: '$435/bil' },
+  { code: 'GH-000131', place: 'Waaberi', price: '$35/habeen' },
+];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -32,6 +49,13 @@ export function UiKitPage() {
   const [category, setCategory] = useState('Guri');
   const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState<'dialog' | 'sheet' | null>(null);
+
+  const [city, setCity] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [price, setPrice] = useState({ min: '', max: '' });
+  const [tab, setTab] = useState<'about' | 'plan'>('about');
+  const [page, setPage] = useState(1);
+  const toast = useToast();
 
   return (
     <div className="grid gap-4">
@@ -126,7 +150,64 @@ export function UiKitPage() {
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setOpen('dialog')}>Fur daaqad</Button>
             <Button onClick={() => setOpen('sheet')}>Fur warqad</Button>
+            <Button onClick={() => toast('Hantida waa la kaydiyey.', 'success')}>
+              Muuji farriin
+            </Button>
+            <Button onClick={() => toast(t('errors.INTERNAL'), 'danger')}>Muuji cilad</Button>
           </div>
+        </Section>
+
+        <Section title="Raadinta">
+          <Combobox
+            label="Magaalada"
+            placeholder="Qor magac"
+            options={CITIES}
+            value={city}
+            onChange={setCity}
+            emptyText={t('common.noMatches')}
+          />
+          <PriceRange
+            legend="Qiimaha ($)"
+            minLabel={t('common.minimum')}
+            maxLabel={t('common.maximum')}
+            value={price}
+            onChange={setPrice}
+            error={
+              price.min && price.max && Number(price.min) > Number(price.max)
+                ? 'Qiimaha ugu yar waa inuu ka yaraadaa kan ugu badan.'
+                : undefined
+            }
+          />
+          <OtpField label="Koodhka xaqiijinta" value={code} onChange={setCode} />
+        </Section>
+
+        <Section title="Jadwalka iyo bogagga">
+          <Tabs
+            label="Faahfaahinta"
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { value: 'about', label: 'Ku saabsan', content: LONG },
+              { value: 'plan', label: 'Naqshadda', content: 'Naqshad lama soo gelin.' },
+            ]}
+          />
+          <Table
+            caption="Hantidayda"
+            rows={ROWS}
+            rowKey={(row) => row.code}
+            columns={[
+              { key: 'code', header: 'Koodh', cell: (row) => row.code },
+              { key: 'place', header: 'Xaafad', cell: (row) => row.place },
+              { key: 'price', header: 'Qiime', cell: (row) => row.price },
+            ]}
+          />
+          <Pagination
+            label={t('common.pages')}
+            previousLabel={t('common.previous')}
+            nextLabel={t('common.next')}
+            onPrevious={page > 1 ? () => setPage(page - 1) : undefined}
+            onNext={page < 3 ? () => setPage(page + 1) : undefined}
+          />
         </Section>
 
         <Section title="Qoraalka">

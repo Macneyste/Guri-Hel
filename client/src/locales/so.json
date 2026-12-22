@@ -30,7 +30,14 @@
     "retry": "Isku day mar kale",
     "close": "Xir",
     "showPassword": "Muuji furaha sirta ah",
-    "hidePassword": "Qari furaha sirta ah"
+    "hidePassword": "Qari furaha sirta ah",
+    "dismiss": "Xir farriinta",
+    "previous": "Hore",
+    "next": "Xiga",
+    "pages": "Bogagga",
+    "noMatches": "Wax u dhigma lama helin",
+    "minimum": "Ugu yar",
+    "maximum": "Ugu badan"
   },
   "errors": {
     "BAD_REQUEST": "Codsiga lama fahmin.",

@@ -30,7 +30,14 @@
     "retry": "Try again",
     "close": "Close",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "dismiss": "Dismiss message",
+    "previous": "Previous",
+    "next": "Next",
+    "pages": "Pages",
+    "noMatches": "No matches",
+    "minimum": "Minimum",
+    "maximum": "Maximum"
   },
   "errors": {
     "BAD_REQUEST": "The request could not be understood.",
