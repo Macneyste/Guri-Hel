@@ -82,13 +82,20 @@ const filterShape = {
   maxPrice: wholeNumber(100_000_000).optional(),
   bedrooms: wholeNumber(20).optional(),
   bathrooms: wholeNumber(20).optional(),
+  livingRooms: wholeNumber(20).optional(),
+  kitchens: wholeNumber(20).optional(),
+  /** Square metres. */
+  minArea: wholeNumber(100_000_000).optional(),
+  maxArea: wholeNumber(100_000_000).optional(),
   furnished: z.literal('true').optional(),
   parking: z.literal('true').optional(),
   q: z.string().trim().min(2).max(80).optional(),
   bbox: bboxSchema.optional(),
 };
 
-interface PriceRules {
+interface FilterRules {
+  minArea?: number | undefined;
+  maxArea?: number | undefined;
   transaction?: Transaction | undefined;
   minPrice?: number | undefined;
   maxPrice?: number | undefined;
@@ -97,7 +104,7 @@ interface PriceRules {
   sort?: Sort | undefined;
 }
 
-function checkFilters(value: PriceRules, context: z.RefinementCtx) {
+function checkFilters(value: FilterRules, context: z.RefinementCtx) {
   const usesPrice =
     value.minPrice !== undefined || value.maxPrice !== undefined || value.sort?.startsWith('price');
   if (usesPrice && !value.transaction) {
@@ -116,6 +123,13 @@ function checkFilters(value: PriceRules, context: z.RefinementCtx) {
       code: 'custom',
       path: ['minPrice'],
       message: 'The minimum price is above the maximum.',
+    });
+  }
+  if (value.minArea !== undefined && value.maxArea !== undefined && value.minArea > value.maxArea) {
+    context.addIssue({
+      code: 'custom',
+      path: ['minArea'],
+      message: 'The smallest area is above the largest.',
     });
   }
   if (value.district && !value.city) {
