@@ -16,8 +16,6 @@ const requireProductionBuild: Plugin = {
 
 export default defineConfig({
   envDir: '..',
-  // The browser tests run a second server, which must not share the first one's cache.
-  ...(process.env.CLIENT_CACHE_DIR && { cacheDir: process.env.CLIENT_CACHE_DIR }),
   plugins: [react(), tailwindcss(), requireProductionBuild],
   resolve: { conditions: ['gurihel-source', ...defaultClientConditions] },
   server: {
@@ -25,5 +23,6 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': api, '/socket.io': { target: api, ws: true } },
   },
-  build: { sourcemap: false },
+  // Small fonts written into the CSS would break the security policy, so every file stays a file.
+  build: { sourcemap: false, assetsInlineLimit: 0 },
 });
