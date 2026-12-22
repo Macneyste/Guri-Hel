@@ -1,24 +1,21 @@
-import { detailResponseSchema } from '@gurihel/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
 import { useFormat } from '../../lib/format';
-import { errorCode, getJson } from '../../lib/http';
+import { errorCode } from '../../lib/http';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '../../ui/States';
 import { CategoryIcon } from './CategoryIcon';
+import { listingQuery } from './queries';
 
 export function PropertyPage() {
   const { t } = useTranslation();
   const { words, amount, period, date } = useFormat();
   const code = useParams().codeSlug?.slice(0, 9) ?? '';
   const from = (useLocation().state as { search?: string } | null)?.search ?? '';
-  const query = useQuery({
-    queryKey: ['listing', code],
-    queryFn: ({ signal }) => getJson(detailResponseSchema, `/properties/${code}`, { signal }),
-  });
+  const query = useQuery(listingQuery(code));
 
   const back = (
     <Link
