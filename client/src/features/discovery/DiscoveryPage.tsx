@@ -51,7 +51,7 @@ export function DiscoveryPage() {
 
       <section
         aria-label={t('search.filters')}
-        className="grid gap-4 rounded-card border border-line bg-surface p-4"
+        className="grid min-w-0 gap-4 rounded-card border border-line bg-surface p-4 *:min-w-0"
       >
         <div className="grid items-start gap-4 md:grid-cols-2">
           <Combobox
@@ -83,7 +83,11 @@ export function DiscoveryPage() {
             }
           />
         </div>
-        <div role="group" aria-label={t('search.category')} className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label={t('search.category')}
+          className="-mx-4 flex gap-2 overflow-x-auto p-1 px-4 md:mx-0 md:flex-wrap md:px-0"
+        >
           <Chip selected={!filters.type} onClick={() => update({ type: '' })}>
             {t('search.all')}
           </Chip>
@@ -93,7 +97,7 @@ export function DiscoveryPage() {
             </Chip>
           ))}
         </div>
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-2">
           <Button icon={<SlidersHorizontal size={20} />} onClick={() => setDialogOpen(true)}>
             {t('search.filters')}
             {hidden > 0 && ` (${hidden})`}
@@ -105,7 +109,7 @@ export function DiscoveryPage() {
           )}
           {filters.transaction && (
             <Select
-              className="ml-auto max-md:w-full"
+              className="md:ml-auto max-md:w-full"
               label={t('search.sort')}
               value={filters.sort ?? 'newest'}
               onChange={(event) => update({ sort: event.target.value })}

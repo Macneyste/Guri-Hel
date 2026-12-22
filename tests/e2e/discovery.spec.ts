@@ -107,6 +107,18 @@ test('a failed request explains itself and can be retried', async ({ page }) => 
   await expect(page.getByRole('article').first()).toBeVisible();
 });
 
+test('a phone shows the number of results and the first one without scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/?city=garoowe&transaction=rent');
+  await expect(page.getByRole('article').first()).toBeInViewport();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
+
 test('a listing that is not public shows a clear page', async ({ page }) => {
   await page.goto('/property/GH-999999-guri');
   await expect(page.getByText('Hantidan hadda lama heli karo.')).toBeVisible();
