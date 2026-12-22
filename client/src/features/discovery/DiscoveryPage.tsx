@@ -1,0 +1,188 @@
+import { CATEGORIES } from '@gurihel/shared';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { SearchX, SlidersHorizontal } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
+import { useFormat } from '../../lib/format';
+import { errorCode } from '../../lib/http';
+import { Button } from '../../ui/Button';
+import { Chip } from '../../ui/Chip';
+import { Combobox } from '../../ui/Combobox';
+import { SegmentedControl } from '../../ui/SegmentedControl';
+import { Select } from '../../ui/Select';
+import { EmptyState, ErrorState, Skeleton } from '../../ui/States';
+import { PropertyCard } from '../properties/PropertyCard';
+import { FilterDialog } from './FilterDialog';
+import { countHidden, readFilters, toParams, type Filters } from './filters';
+import { citiesQuery, listingsQuery } from './queries';
+
+const EVERYWHERE = 'all';
+
+export function DiscoveryPage() {
+  const { t } = useTranslation();
+  const { words } = useFormat();
+  const [params, setParams] = useSearchParams();
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const filters = readFilters(params);
+  const cities = useQuery(citiesQuery);
+  const listings = useInfiniteQuery(listingsQuery(filters));
+
+  const update = (change: Filters) =>
+    void setParams(toParams({ ...filters, ...change }), { preventScrollReset: true });
+  const clear = () => void setParams({}, { preventScrollReset: true });
+
+  const cards = listings.data?.pages.flatMap((page) => page.data) ?? [];
+  const total = listings.data?.pages[0]?.meta.total;
+  const hidden = countHidden(filters);
+  const cityOptions = [
+    { value: EVERYWHERE, label: t('search.allCities') },
+    ...(cities.data ?? []).map((city) => ({
+      value: city.slug,
+      label: `${words(city.name)} (${city.listings})`,
+      aliases: city.aliases,
+    })),
+  ];
+
+  return (
+    <div className="grid gap-4">
+      <h1 className="text-page">{t('search.title')}</h1>
+
+      <section
+        aria-label={t('search.filters')}
+        className="grid gap-4 rounded-card border border-line bg-surface p-4"
+      >
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <Combobox
+            label={t('search.city')}
+            placeholder={t('search.chooseCity')}
+            options={cityOptions}
+            value={filters.city ?? EVERYWHERE}
+            // Another city has other districts, so an old one must not stay behind.
+            onChange={(city) => update({ city: city === EVERYWHERE ? '' : city, district: '' })}
+            emptyText={t('common.noMatches')}
+          />
+          <SegmentedControl
+            label={t('search.transaction')}
+            className="md:mt-6"
+            value={filters.transaction ?? 'all'}
+            options={[
+              { value: 'all', label: t('search.all') },
+              { value: 'rent', label: t('transaction.rent') },
+              { value: 'sale', label: t('transaction.sale') },
+            ]}
+            // A rental price says nothing about a sale, so prices reset with the deal.
+            onChange={(value) =>
+              update({
+                transaction: value === 'all' ? '' : value,
+                minPrice: '',
+                maxPrice: '',
+                cadence: '',
+              })
+            }
+          />
+        </div>
+        <div role="group" aria-label={t('search.category')} className="flex flex-wrap gap-2">
+          <Chip selected={!filters.type} onClick={() => update({ type: '' })}>
+            {t('search.all')}
+          </Chip>
+          {CATEGORIES.map((type) => (
+            <Chip key={type} selected={filters.type === type} onClick={() => update({ type })}>
+              {t(`category.${type}`)}
+            </Chip>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <Button icon={<SlidersHorizontal size={20} />} onClick={() => setDialogOpen(true)}>
+            {t('search.filters')}
+            {hidden > 0 && ` (${hidden})`}
+          </Button>
+          {params.size > 0 && (
+            <Button variant="ghost" onClick={clear}>
+              {t('search.clear')}
+            </Button>
+          )}
+          {filters.transaction && (
+            <Select
+              className="ml-auto max-md:w-full"
+              label={t('search.sort')}
+              value={filters.sort ?? 'newest'}
+              onChange={(event) => update({ sort: event.target.value })}
+              options={[
+                { value: 'newest', label: t('search.newest') },
+                { value: 'price_asc', label: t('search.priceAsc') },
+                { value: 'price_desc', label: t('search.priceDesc') },
+              ]}
+            />
+          )}
+        </div>
+      </section>
+
+      <section aria-label={t('search.results')} className="grid gap-4">
+        <p role="status" className="text-title font-semibold">
+          {total === undefined
+            ? listings.isPending && t('common.loading')
+            : t('search.count', { count: total })}
+        </p>
+        <p className="text-label text-muted">{t('search.mapUnavailable')}</p>
+
+        {listings.isPending && (
+          <div className="grid gap-4 md:grid-cols-2">
+            {Array.from({ length: 4 }, (_item, index) => (
+              <Skeleton key={index} className="h-36" />
+            ))}
+          </div>
+        )}
+        {listings.isError && (
+          <ErrorState
+            title={t(`errors.${errorCode(listings.error)}`)}
+            action={
+              <Button loading={listings.isFetching} onClick={() => void listings.refetch()}>
+                {t('common.retry')}
+              </Button>
+            }
+          />
+        )}
+        {total === 0 && (
+          <EmptyState
+            title={t('search.none')}
+            icon={<SearchX size={32} aria-hidden="true" />}
+            action={<Button onClick={clear}>{t('search.clear')}</Button>}
+          >
+            {t('search.noneHint')}
+          </EmptyState>
+        )}
+        <ul
+          aria-busy={listings.isPlaceholderData}
+          className="grid gap-4 md:grid-cols-2 aria-busy:opacity-60"
+        >
+          {cards.map((listing) => (
+            <li key={listing.code}>
+              <PropertyCard listing={listing} />
+            </li>
+          ))}
+        </ul>
+        {listings.hasNextPage && (
+          <Button
+            className="justify-self-center"
+            loading={listings.isFetchingNextPage}
+            onClick={() => void listings.fetchNextPage()}
+          >
+            {t('search.more')}
+          </Button>
+        )}
+      </section>
+
+      <FilterDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        filters={filters}
+        onApply={(next) => {
+          update(next);
+          setDialogOpen(false);
+        }}
+      />
+    </div>
+  );
+}

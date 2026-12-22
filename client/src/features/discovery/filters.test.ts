@@ -1,0 +1,35 @@
+import { listQuerySchema } from '@gurihel/shared';
+import { describe, expect, it } from 'vitest';
+import { countHidden, readFilters, toParams } from './filters';
+
+const read = (query: string) => readFilters(new URLSearchParams(query));
+
+describe('search filters in the address', () => {
+  it('keeps a valid search', () => {
+    expect(read('city=garoowe&transaction=rent&type=house')).toEqual({
+      city: 'garoowe',
+      transaction: 'rent',
+      type: 'house',
+    });
+  });
+
+  it.each([
+    'type=castle',
+    'city=<script>',
+    'minPrice=100',
+    'sort=price_asc',
+    'district=hodan',
+    'transaction=sale&cadence=night',
+    'transaction=rent&minPrice=900&maxPrice=100',
+    'bedrooms=-1',
+    'unknown=1',
+  ])('turns the broken search "%s" into one the server accepts', (query) => {
+    const params = Object.fromEntries(toParams(read(query)));
+    expect(listQuerySchema.safeParse(params).success).toBe(true);
+  });
+
+  it('counts the filters a visitor cannot see on the page', () => {
+    expect(countHidden(read('city=garoowe&type=house'))).toBe(0);
+    expect(countHidden(read('transaction=rent&maxPrice=500&parking=true'))).toBe(2);
+  });
+});
