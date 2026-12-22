@@ -12,6 +12,18 @@
     "server",
     "client"
   ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w server\" \"npm run dev -w client\"",
+    "env:init": "node scripts/env-init.mjs",
+    "db:up": "node scripts/db-up.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc -b shared && tsc -p . && tsc -p server && tsc -p client",
+    "test": "vitest run",
+    "build": "tsc -b shared && tsc -p server/tsconfig.build.json && npm run build -w client",
+    "start": "node --env-file-if-exists=.env server/dist/server.js"
+  },
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "@types/node": "24.19.5",
