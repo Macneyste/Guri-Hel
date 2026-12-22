@@ -8,7 +8,13 @@ const TONE = {
   danger: 'border-danger text-danger',
 };
 
-export function Badge({ tone = 'neutral', children }: { tone?: keyof typeof TONE; children: ReactNode }) {
+export function Badge({
+  tone = 'neutral',
+  children,
+}: {
+  tone?: keyof typeof TONE;
+  children: ReactNode;
+}) {
   return (
     <span
       className={cx(
