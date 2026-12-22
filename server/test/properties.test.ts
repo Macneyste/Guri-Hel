@@ -125,6 +125,16 @@ describe('finding a listing', () => {
     for (const card of words) expect(card.title.so).toMatch(/Hodan, Garoowe/);
   });
 
+  it('opens in Mogadishu, with its twenty districts and most of the listings', async () => {
+    const districts = districtsResponseSchema.parse((await get('/cities/muqdisho/districts')).body);
+    expect(districts.data).toHaveLength(20);
+    expect(districts.data.find((district) => district.slug === 'hodan')?.center).not.toBeNull();
+    const inCity = await listAll({ city: 'muqdisho' });
+    expect(inCity.length).toBeGreaterThan((await listAll({})).length / 2);
+    // Every kind of property can be found in the launch city.
+    expect(new Set(inCity.map((card) => card.category)).size).toBe(10);
+  });
+
   it('returns nothing for a city that does not exist', async () => {
     const res = await get('/properties', { city: 'nowhere' });
     expect(listResponseSchema.parse(res.body).meta.total).toBe(0);
@@ -189,10 +199,11 @@ describe('what the public must never see', () => {
     const all = await PropertyModel.find().lean();
     const now = Date.now();
     const visible = new Set((await listAll({})).map((card) => card.code));
-    for (const { code, status, expiresAt } of all) {
+    const answers = await Promise.all(all.map(({ code }) => get(`/properties/${code}`)));
+    for (const [index, { code, status, expiresAt }] of all.entries()) {
       const isPublic = status === 'published' && (expiresAt?.getTime() ?? 0) > now;
       expect(visible.has(code), code).toBe(isPublic);
-      expect((await get(`/properties/${code}`)).status, code).toBe(isPublic ? 200 : 404);
+      expect(answers[index]?.status, code).toBe(isPublic ? 200 : 404);
     }
   });
 
