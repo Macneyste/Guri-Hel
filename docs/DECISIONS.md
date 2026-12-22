@@ -37,3 +37,15 @@ The brief defines five tabs. Showing them all now would lead to empty pages, so 
 ## 9. NODE_ENV stays out of .env
 
 Vite reads `NODE_ENV` from `.env` and then builds the client in development mode, which shipped the UI kit and a larger bundle. The build now stops in that case, and a script scans every build for secrets and source maps.
+
+## 10. One lint rule is off for Mongoose modules
+
+`no-unsafe-class-instance-assignment` reports every schema option and filter, because Mongoose types plain objects as class instances although its API takes literals. The rule stays on everywhere else.
+
+## 11. Text search matches whole words
+
+MongoDB has no Somali stemmer, so the text index uses no language. Partial words and suggestions are still to be built.
+
+## 12. Categories live in shared code for now
+
+The brief wants admins to manage categories and amenities. Until the admin area in M8, categories are a fixed list, which keeps search strict and simple.
