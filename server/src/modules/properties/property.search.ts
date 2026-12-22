@@ -1,5 +1,5 @@
 import type { ListQuery, MapQuery, Sort } from '@gurihel/shared';
-import type { QueryFilter, Types } from 'mongoose';
+import mongoose, { type QueryFilter, type Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '../../middleware/errors.js';
 import { CityModel, DistrictModel } from '../locations/location.models.js';
@@ -7,9 +7,15 @@ import type { PropertyRecord } from './property.model.js';
 
 export type PropertyFilter = QueryFilter<PropertyRecord>;
 
+/**
+ * `sanitizeFilter` turns every operator into a plain value. This marks one operator that our own
+ * code wrote. Never pass an object that came from a request.
+ */
+const op = <Operator extends object>(operator: Operator) => mongoose.trusted(operator);
+
 /** The one definition of a listing the public may see. Every public query starts from it. */
 export function publiclyVisible(now = new Date()): PropertyFilter {
-  return { status: 'published', expiresAt: { $gt: now } };
+  return { status: 'published', expiresAt: op({ $gt: now }) };
 }
 
 type Filters = Omit<ListQuery, 'sort' | 'cursor' | 'limit'> & { sort?: Sort };
@@ -36,26 +42,26 @@ export async function buildFilter(query: Filters | MapQuery): Promise<PropertyFi
   if (query.transaction) filter.transaction = query.transaction;
   if (query.type) filter.category = query.type;
   if (query.cadence) filter.cadence = query.cadence;
-  if (query.bedrooms) filter.bedrooms = { $gte: query.bedrooms };
-  if (query.bathrooms) filter.bathrooms = { $gte: query.bathrooms };
+  if (query.bedrooms) filter.bedrooms = op({ $gte: query.bedrooms });
+  if (query.bathrooms) filter.bathrooms = op({ $gte: query.bathrooms });
   if (query.furnished) filter.furnished = true;
   if (query.parking) filter.parking = true;
-  if (query.q) filter.$text = { $search: query.q };
+  if (query.q) filter.$text = op({ $search: query.q });
 
   const { minPrice, maxPrice } = query;
   const sort = 'sort' in query ? query.sort : undefined;
   if (minPrice !== undefined || maxPrice !== undefined || sort?.startsWith('price')) {
     // A nightly price and a monthly price are not comparable, so use one period.
     if (query.transaction === 'rent') filter.cadence = query.cadence ?? 'month';
-    filter.priceMinor = {
+    filter.priceMinor = op({
       ...(minPrice !== undefined && { $gte: minPrice * 100 }),
       ...(maxPrice !== undefined && { $lte: maxPrice * 100 }),
       ...(minPrice === undefined && maxPrice === undefined && { $gte: 0 }),
-    };
+    });
   }
   if (query.bbox) {
     const [west, south, east, north] = query.bbox;
-    filter.publicLocation = {
+    filter.publicLocation = op({
       $geoWithin: {
         $geometry: {
           type: 'Polygon',
@@ -70,7 +76,7 @@ export async function buildFilter(query: Filters | MapQuery): Promise<PropertyFi
           ],
         },
       },
-    };
+    });
   }
   return filter;
 }
@@ -124,8 +130,8 @@ export function afterCursor(
   const operator = SORT_DIRECTION[sort] === 1 ? '$gt' : '$lt';
   return {
     $or: [
-      { [field]: { [operator]: value } },
-      { [field]: value, _id: { [operator]: toId(parsed.id) } },
+      { [field]: op({ [operator]: value }) },
+      { [field]: value, _id: op({ [operator]: toId(parsed.id) }) },
     ],
   };
 }
