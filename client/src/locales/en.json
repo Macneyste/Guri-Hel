@@ -1,5 +1,8 @@
 {
-  "app": { "tagline": "The Somali property marketplace", "skip": "Skip to main content" },
+  "app": {
+    "tagline": "The Somali property marketplace",
+    "skip": "Skip to main content"
+  },
   "nav": {
     "label": "Sections",
     "account": "Account",
@@ -8,8 +11,15 @@
     "bookings": "Bookings",
     "more": "More"
   },
-  "theme": { "toDark": "Dark mode", "toLight": "Light mode" },
-  "language": { "label": "Language", "so": "Soomaali", "en": "English" },
+  "theme": {
+    "toDark": "Dark mode",
+    "toLight": "Light mode"
+  },
+  "language": {
+    "label": "Language",
+    "so": "Soomaali",
+    "en": "English"
+  },
   "server": {
     "checking": "Checking the server…",
     "ok": "The server and database are working.",
@@ -33,5 +43,19 @@
     "RATE_LIMITED": "Too many attempts. Please wait a moment.",
     "PROVIDER_UNAVAILABLE": "This service is not available right now.",
     "INTERNAL": "Something went wrong. Please try again."
+  },
+  "home": {
+    "title": "Find your home",
+    "building": "The map and listings are still being built."
+  },
+  "more": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "darkMode": "Use dark mode"
+  },
+  "notFound": {
+    "title": "This page was not found",
+    "body": "The address is wrong or the page has moved.",
+    "home": "Back to properties"
   }
 }

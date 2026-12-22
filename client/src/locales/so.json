@@ -1,5 +1,8 @@
 {
-  "app": { "tagline": "Suuqa hantida Soomaaliya", "skip": "U bood qaybta muhiimka ah" },
+  "app": {
+    "tagline": "Suuqa hantida Soomaaliya",
+    "skip": "U bood qaybta muhiimka ah"
+  },
   "nav": {
     "label": "Qaybaha",
     "account": "Akoon",
@@ -8,8 +11,15 @@
     "bookings": "Ballamo",
     "more": "Kale"
   },
-  "theme": { "toDark": "Habka madow", "toLight": "Habka iftiinka" },
-  "language": { "label": "Luqadda", "so": "Soomaali", "en": "English" },
+  "theme": {
+    "toDark": "Habka madow",
+    "toLight": "Habka iftiinka"
+  },
+  "language": {
+    "label": "Luqadda",
+    "so": "Soomaali",
+    "en": "English"
+  },
   "server": {
     "checking": "Server-ka waa la hubinayaa…",
     "ok": "Server-ka iyo database-ku way shaqaynayaan.",
@@ -33,5 +43,19 @@
     "RATE_LIMITED": "Isku dayo badan ayaad samaysay. Wax yar sug.",
     "PROVIDER_UNAVAILABLE": "Adeeggan hadda lama heli karo.",
     "INTERNAL": "Wax baa qaldamay. Fadlan isku day mar kale."
+  },
+  "home": {
+    "title": "Raadi gurigaaga",
+    "building": "Khariidadda iyo hantida weli waa la dhisayaa."
+  },
+  "more": {
+    "title": "Dejinta",
+    "appearance": "Muuqaalka",
+    "darkMode": "Isticmaal habka madow"
+  },
+  "notFound": {
+    "title": "Boggan lama helin",
+    "body": "Cinwaanku waa khalad ama bogga waa la raray.",
+    "home": "Ku noqo hantida"
   }
 }
