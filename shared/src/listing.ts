@@ -53,7 +53,7 @@ const wholeNumber = (max: number) =>
 const MAX_BBOX_DEGREES = 30;
 
 /** "west,south,east,north" in degrees. */
-const bboxSchema = z
+export const bboxSchema = z
   .string()
   .max(100)
   .regex(/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/)
