@@ -21,14 +21,9 @@ import { toCard, toDetail, toPin, type PropertyWithPlaces } from './property.ser
 const MAX_QUERY_MS = 3_000;
 const MAX_PINS = 500;
 
-/** `sanitizeFilter` blocks operators by default. Only filters built by our own code pass here. */
-const trusted = (filter: PropertyFilter) => mongoose.trusted(filter);
-const find = (filter: PropertyFilter) =>
-  PropertyModel.find(trusted(filter)).setOptions({ sanitizeFilter: false }).maxTimeMS(MAX_QUERY_MS);
+const find = (filter: PropertyFilter) => PropertyModel.find(filter).maxTimeMS(MAX_QUERY_MS);
 const count = (filter: PropertyFilter) =>
-  PropertyModel.countDocuments(trusted(filter))
-    .setOptions({ sanitizeFilter: false })
-    .maxTimeMS(MAX_QUERY_MS);
+  PropertyModel.countDocuments(filter).maxTimeMS(MAX_QUERY_MS);
 
 export async function listProperties(query: ListQuery): Promise<ListResponse> {
   const { sort, cursor, limit, ...filters } = query;
