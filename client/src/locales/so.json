@@ -1,0 +1,37 @@
+{
+  "app": { "tagline": "Suuqa hantida Soomaaliya", "skip": "U bood qaybta muhiimka ah" },
+  "nav": {
+    "label": "Qaybaha",
+    "account": "Akoon",
+    "properties": "Hantida",
+    "projects": "Mashaariic",
+    "bookings": "Ballamo",
+    "more": "Kale"
+  },
+  "theme": { "toDark": "Habka madow", "toLight": "Habka iftiinka" },
+  "language": { "label": "Luqadda", "so": "Soomaali", "en": "English" },
+  "server": {
+    "checking": "Server-ka waa la hubinayaa…",
+    "ok": "Server-ka iyo database-ku way shaqaynayaan.",
+    "unavailable": "Server-ka lama gaari karo hadda."
+  },
+  "common": {
+    "loading": "Waa la soo rarayaa…",
+    "retry": "Isku day mar kale",
+    "close": "Xir",
+    "showPassword": "Muuji furaha sirta ah",
+    "hidePassword": "Qari furaha sirta ah"
+  },
+  "errors": {
+    "BAD_REQUEST": "Codsiga lama fahmin.",
+    "VALIDATION_FAILED": "Fadlan sax meelaha calaamadsan.",
+    "UNAUTHENTICATED": "Fadlan marka hore gal akoonkaaga.",
+    "FORBIDDEN": "Fasax uma lihid tallaabadan.",
+    "NOT_FOUND": "Waxaad raadinaysay lama helin.",
+    "CONFLICT": "Xogtu way isbeddeshay. Cusboonaysii oo isku day mar kale.",
+    "PAYLOAD_TOO_LARGE": "Faylku aad buu u weyn yahay.",
+    "RATE_LIMITED": "Isku dayo badan ayaad samaysay. Wax yar sug.",
+    "PROVIDER_UNAVAILABLE": "Adeeggan hadda lama heli karo.",
+    "INTERNAL": "Wax baa qaldamay. Fadlan isku day mar kale."
+  }
+}

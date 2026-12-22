@@ -1,0 +1,81 @@
+/* Semantic colors. Components use these names and never a raw hex value. */
+:root {
+  color-scheme: light;
+  --canvas: #f6f8f6;
+  --surface: #ffffff;
+  --ink: #102a2a;
+  --muted: #526563;
+  --line: #dce5e1;
+  --field-line: #7c8f8a;
+  --action: #103d35;
+  --on-action: #ffffff;
+  --accent: #e6bb6b;
+  --on-accent: #102a2a;
+  --pin: #103d35;
+  --pin-selected: #2057c8;
+  --on-pin: #ffffff;
+  --danger: #b42318;
+  --success: #1b7a4b;
+  --warning: #8a5a00;
+  --focus: #478afa;
+  --float-shadow: 0 6px 18px rgb(16 42 42 / 12%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0b1716;
+  --surface: #132624;
+  --ink: #f1f7f4;
+  --muted: #b4c6c1;
+  --line: #36514b;
+  --field-line: #6f8f87;
+  --action: #a5e3ca;
+  --on-action: #09241f;
+  --danger: #ffada5;
+  --success: #7fd6a4;
+  --warning: #f2c879;
+  --float-shadow: 0 6px 18px rgb(0 0 0 / 45%);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-pin: var(--pin);
+  --color-pin-selected: var(--pin-selected);
+  --color-on-pin: var(--on-pin);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-focus: var(--focus);
+
+  --shadow-float: var(--float-shadow);
+
+  --radius-field: 10px;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
+
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-price: 26px;
+  --text-price--line-height: 32px;
+  --text-page: 32px;
+  --text-page--line-height: 40px;
+
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}

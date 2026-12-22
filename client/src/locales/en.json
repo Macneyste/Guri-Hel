@@ -1,0 +1,37 @@
+{
+  "app": { "tagline": "The Somali property marketplace", "skip": "Skip to main content" },
+  "nav": {
+    "label": "Sections",
+    "account": "Account",
+    "properties": "Properties",
+    "projects": "Projects",
+    "bookings": "Bookings",
+    "more": "More"
+  },
+  "theme": { "toDark": "Dark mode", "toLight": "Light mode" },
+  "language": { "label": "Language", "so": "Soomaali", "en": "English" },
+  "server": {
+    "checking": "Checking the server…",
+    "ok": "The server and database are working.",
+    "unavailable": "The server cannot be reached right now."
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "close": "Close",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "errors": {
+    "BAD_REQUEST": "The request could not be understood.",
+    "VALIDATION_FAILED": "Please correct the marked fields.",
+    "UNAUTHENTICATED": "Please sign in first.",
+    "FORBIDDEN": "You do not have permission to do this.",
+    "NOT_FOUND": "What you were looking for was not found.",
+    "CONFLICT": "This has changed. Refresh and try again.",
+    "PAYLOAD_TOO_LARGE": "The file is too large.",
+    "RATE_LIMITED": "Too many attempts. Please wait a moment.",
+    "PROVIDER_UNAVAILABLE": "This service is not available right now.",
+    "INTERNAL": "Something went wrong. Please try again."
+  }
+}
