@@ -51,12 +51,13 @@ test('the filter dialog limits the price and shows how many filters are active',
   await page.goto('/?transaction=rent');
   await page.getByRole('button', { name: 'Shaandhaynta' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Ugu yar').fill('500');
-  await dialog.getByLabel('Ugu badan').fill('100');
+  const price = dialog.getByRole('group', { name: 'Qiimaha ($)' });
+  await price.getByLabel('Ugu yar').fill('500');
+  await price.getByLabel('Ugu badan').fill('100');
   await dialog.getByRole('button', { name: 'Muuji natiijada' }).click();
   await expect(dialog.getByRole('alert')).toBeVisible();
 
-  await dialog.getByLabel('Ugu yar').fill('');
+  await price.getByLabel('Ugu yar').fill('');
   await dialog.getByRole('button', { name: 'Muuji natiijada' }).click();
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL('/?transaction=rent&maxPrice=100');
@@ -66,6 +67,19 @@ test('the filter dialog limits the price and shows how many filters are active',
   for (const text of await page.getByRole('article').allTextContents()) {
     expect(Number(/\$([\d,.]+)\/bil/.exec(text)?.[1]?.replace(',', ''))).toBeLessThanOrEqual(100);
   }
+});
+
+test('words and floor area narrow the list', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Shaandhaynta' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Erayo').fill(' guri hodan garoowe ');
+  await dialog.getByRole('group', { name: 'Cabbirka (m²)' }).getByLabel('Ugu yar').fill('400');
+  await dialog.getByRole('button', { name: 'Muuji natiijada' }).click();
+  await expect(page).toHaveURL('/?minArea=400&q=guri+hodan+garoowe');
+  await expect(page.getByRole('button', { name: 'Shaandhaynta (2)' })).toBeVisible();
+  await expect(page.locator('ul[aria-busy=false]')).toBeVisible();
+  await expect(page.getByRole('article').filter({ hasText: '$435/bil' })).toBeVisible();
 });
 
 test('a search without results offers a way out', async ({ page }) => {
