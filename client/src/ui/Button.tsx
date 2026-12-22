@@ -14,12 +14,15 @@ export interface ButtonProps extends ComponentProps<'button'> {
   /** Shows progress and ignores further clicks, while the button keeps keyboard focus. */
   loading?: boolean;
   icon?: ReactNode;
+  /** A fixed square for a button that holds only an icon. */
+  square?: boolean;
 }
 
 export function Button({
   variant = 'secondary',
   loading = false,
   icon,
+  square = false,
   className,
   children,
   type = 'button',
@@ -38,9 +41,10 @@ export function Button({
         else onClick?.(event);
       }}
       className={cx(
-        'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border px-4 py-2',
+        'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border',
         'text-label font-semibold transition-colors duration-200',
         'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-progress',
+        square ? 'size-11 shrink-0' : 'px-4 py-2',
         VARIANT[variant],
         className,
       )}
