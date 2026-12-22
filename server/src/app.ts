@@ -5,6 +5,8 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { requestLog } from './middleware/request-log.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { locationRoutes } from './modules/locations/location.routes.js';
+import { propertyRoutes } from './modules/properties/property.routes.js';
 
 export interface AppDependencies {
   env: Env;
@@ -25,6 +27,8 @@ export function createApp({ env, logger, isReady, clientDir }: AppDependencies):
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/v1/health', healthRoutes(isReady));
+  app.use('/api/v1/cities', locationRoutes());
+  app.use('/api/v1/properties', propertyRoutes());
   app.use('/api', notFound);
 
   if (clientDir) {
