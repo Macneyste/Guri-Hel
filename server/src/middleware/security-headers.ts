@@ -13,10 +13,10 @@ export function securityHeaders(env: Pick<Env, 'isProduction'>): RequestHandler[
           baseUri: ["'none'"],
           frameAncestors: ["'none'"],
           formAction: ["'self'"],
-          // Mapbox draws in a worker made from a blob, and loads styles and tiles from its API.
+          // The map draws in a worker, and loads its style, fonts and tiles from OpenFreeMap.
           workerSrc: ["'self'", 'blob:'],
           imgSrc: ["'self'", 'data:', 'blob:'],
-          connectSrc: ["'self'", 'https://api.mapbox.com', 'https://events.mapbox.com'],
+          connectSrc: ["'self'", 'https://tiles.openfreemap.org'],
         },
       },
       strictTransportSecurity: env.isProduction && {
