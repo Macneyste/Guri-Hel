@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { cx } from '../ui/cx';
 import { LogoMark } from '../ui/Logo';
+import { ToastProvider } from '../ui/Toast';
 
 // A tab is added here in the milestone that builds its page, so no tab leads nowhere.
 const TABS = [
@@ -53,7 +54,9 @@ export function AppLayout() {
         ))}
       </nav>
       <main id="main" tabIndex={-1} className="mx-auto max-w-5xl p-4 outline-none md:p-6">
-        <Outlet />
+        <ToastProvider dismissLabel={t('common.dismiss')}>
+          <Outlet />
+        </ToastProvider>
       </main>
       <ScrollRestoration />
     </div>
