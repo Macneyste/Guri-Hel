@@ -6,12 +6,12 @@ Newest milestone first. "Passed" means the command was run and its result was se
 
 What works: 14 cities, 90 demo listings, list, filters, sorting, paging, city counts, listing details, and an API for map pins and clusters. A guest finds GH-000130 in the browser through Garoowe, Kiro, Guri.
 
-| Check                     | Result                                                                 |
-| ------------------------- | ---------------------------------------------------------------------- |
-| `npm test`                | 95 tests passed, including the location leak scan and hostile input    |
-| Browser tests             | All 38 pass, including the map with a stand-in for Mapbox |
-| List and map totals       | Equal for 9 different searches, through the API                        |
-| First JavaScript download | 192 KB compressed, target 250 KB                                       |
+| Check                     | Result                                                              |
+| ------------------------- | ------------------------------------------------------------------- |
+| `npm test`                | 95 tests passed, including the location leak scan and hostile input |
+| Browser tests             | All 38 pass, including the map with a stand-in for Mapbox           |
+| List and map totals       | Equal for 9 different searches, through the API                     |
+| First JavaScript download | 192 KB compressed, target 250 KB                                    |
 
 Still missing before the gate:
 
