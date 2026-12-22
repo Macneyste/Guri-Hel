@@ -70,6 +70,7 @@ describe('API basics', () => {
     const { headers } = await request(makeApp()).get('/api/v1/health/live');
     expect(headers['content-security-policy']).toContain("default-src 'self'");
     expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(headers['content-security-policy']).toContain("worker-src 'self' blob:");
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['permissions-policy']).toContain('geolocation=(self)');
     expect(headers['x-powered-by']).toBeUndefined();

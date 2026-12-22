@@ -13,6 +13,10 @@ export function securityHeaders(env: Pick<Env, 'isProduction'>): RequestHandler[
           baseUri: ["'none'"],
           frameAncestors: ["'none'"],
           formAction: ["'self'"],
+          // Mapbox draws in a worker made from a blob, and loads styles and tiles from its API.
+          workerSrc: ["'self'", 'blob:'],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          connectSrc: ["'self'", 'https://api.mapbox.com', 'https://events.mapbox.com'],
         },
       },
       strictTransportSecurity: env.isProduction && {
