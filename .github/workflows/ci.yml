@@ -31,6 +31,7 @@ jobs:
       - run: npm run db:up
       - run: npm test
       - run: npx playwright install --with-deps chromium
+      - run: npm run seed
       - run: npm run test:e2e
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
