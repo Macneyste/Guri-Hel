@@ -61,7 +61,8 @@ test('the filter dialog limits the price and shows how many filters are active',
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL('/?transaction=rent&maxPrice=100');
   await expect(page.getByRole('button', { name: 'Shaandhaynta (1)' })).toBeVisible();
-  await expect(page.getByText(/^\d+ hanti$/)).toBeVisible();
+  // Old results stay on screen, marked busy, until the new ones arrive.
+  await expect(page.locator('ul[aria-busy=false]')).toBeVisible();
   for (const text of await page.getByRole('article').allTextContents()) {
     expect(Number(/\$([\d,.]+)\/bil/.exec(text)?.[1]?.replace(',', ''))).toBeLessThanOrEqual(100);
   }
@@ -91,7 +92,7 @@ test('a slow answer to an old search never replaces the newer one', async ({ pag
 
 test('a failed request explains itself and can be retried', async ({ page }) => {
   let broken = true;
-  await page.route(/\/api\/v1\/properties\?/, (route) =>
+  await page.route(/\/api\/v1\/properties(\?|$)/, (route) =>
     broken
       ? route.fulfill({
           status: 429,
