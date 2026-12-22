@@ -4,14 +4,14 @@ The working standard is OWASP ASVS 5.0 Level 2. This is a build target, not a ce
 
 ## Assets
 
-| Asset | Why it matters |
-| --- | --- |
-| Exact home locations and addresses | A leak can put people in danger; treated as critical |
-| Identity and ownership documents | Identity theft |
-| Accounts, sessions and MFA secrets | Takeover, fraud |
-| Phone numbers and email addresses | Harassment, scams |
-| Listing status and verification marks | False trust, fraud |
-| Audit log | Evidence after an incident |
+| Asset                                 | Why it matters                                       |
+| ------------------------------------- | ---------------------------------------------------- |
+| Exact home locations and addresses    | A leak can put people in danger; treated as critical |
+| Identity and ownership documents      | Identity theft                                       |
+| Accounts, sessions and MFA secrets    | Takeover, fraud                                      |
+| Phone numbers and email addresses     | Harassment, scams                                    |
+| Listing status and verification marks | False trust, fraud                                   |
+| Audit log                             | Evidence after an incident                           |
 
 ## Actors
 
@@ -38,16 +38,16 @@ Guest, customer, owner, agent, admin and super admin, plus outside attackers, sc
 
 Only controls that exist in the code are listed. Later milestones extend this table.
 
-| Control | Code | Test |
-| --- | --- | --- |
-| Production refuses unsafe settings | `server/src/config/env.ts` | `server/src/config/env.test.ts` |
-| Errors reveal no internals | `server/src/middleware/errors.ts` | `server/test/app.test.ts` |
+| Control                                               | Code                                                                  | Test                                           |
+| ----------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| Production refuses unsafe settings                    | `server/src/config/env.ts`                                            | `server/src/config/env.test.ts`                |
+| Errors reveal no internals                            | `server/src/middleware/errors.ts`                                     | `server/test/app.test.ts`                      |
 | Logs redact personal data and leave out query strings | `server/src/config/logger.ts`, `server/src/middleware/request-log.ts` | `server/src/config/logger.test.ts` (redaction) |
-| Content Security Policy and other headers | `server/src/middleware/security-headers.ts` | `server/test/app.test.ts` |
-| 100 KB JSON body limit | `server/src/app.ts` | `server/test/app.test.ts` |
-| Query operators are neutralized | `server/src/config/database.ts` | Added with the first models in M2 |
-| Client cannot import server code | `eslint.config.js` | `npm run lint` |
-| Dependencies wait 7 days and run no install scripts | `.npmrc` | `npm ci` in CI |
+| Content Security Policy and other headers             | `server/src/middleware/security-headers.ts`                           | `server/test/app.test.ts`                      |
+| 100 KB JSON body limit                                | `server/src/app.ts`                                                   | `server/test/app.test.ts`                      |
+| Query operators are neutralized                       | `server/src/config/database.ts`                                       | Added with the first models in M2              |
+| Client cannot import server code                      | `eslint.config.js`                                                    | `npm run lint`                                 |
+| Dependencies wait 7 days and run no install scripts   | `.npmrc`                                                              | `npm ci` in CI                                 |
 
 ## Password length
 
