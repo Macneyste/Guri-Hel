@@ -21,11 +21,14 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc -b shared && tsc -p . && tsc -p server && tsc -p client",
     "test": "vitest run",
-    "build": "tsc -b shared && tsc -p server/tsconfig.build.json && npm run build -w client",
+    "test:e2e": "playwright test",
+    "build": "tsc -b shared && tsc -p server/tsconfig.build.json && npm run build -w client && node scripts/check-client-build.mjs",
     "start": "node --env-file-if-exists=.env server/dist/server.js"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.5",
     "concurrently": "10.1.0",
     "eslint": "9.39.5",
