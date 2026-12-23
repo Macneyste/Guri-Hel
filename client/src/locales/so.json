@@ -44,7 +44,16 @@
     "PAYLOAD_TOO_LARGE": "Faylku aad buu u weyn yahay.",
     "RATE_LIMITED": "Isku dayo badan ayaad samaysay. Wax yar sug.",
     "PROVIDER_UNAVAILABLE": "Adeeggan hadda lama heli karo.",
-    "INTERNAL": "Wax baa qaldamay. Fadlan isku day mar kale."
+    "INTERNAL": "Wax baa qaldamay. Fadlan isku day mar kale.",
+    "INVALID_CREDENTIALS": "Email-ka ama password-ka waa khalad.",
+    "SESSION_EXPIRED": "Waqtigii gelitaankaagu waa dhammaaday. Mar kale gal.",
+    "ACCOUNT_SUSPENDED": "Akoonkan waa la hakiyay. La xiriir taageerada.",
+    "MFA_CODE_INVALID": "Koodhku sax ma aha ama waa dhacay.",
+    "MFA_SETUP_REQUIRED": "Marka hore dhig tallaabada labaad ee amniga.",
+    "REAUTH_REQUIRED": "Fadlan mar kale geli password-kaaga.",
+    "CSRF_FAILED": "Codsiga lama aqbalin. Bogga dib u fur oo mar kale isku day.",
+    "TOKEN_INVALID": "Link-gani wuu dhacay ama hore ayaa loo isticmaalay.",
+    "WEAK_PASSWORD": "Password-kan si fudud ayaa loo qiyaasi karaa. Mid kale dooro."
   },
   "more": {
     "title": "Dejinta",

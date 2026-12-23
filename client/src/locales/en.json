@@ -44,7 +44,16 @@
     "PAYLOAD_TOO_LARGE": "The file is too large.",
     "RATE_LIMITED": "Too many attempts. Please wait a moment.",
     "PROVIDER_UNAVAILABLE": "This service is not available right now.",
-    "INTERNAL": "Something went wrong. Please try again."
+    "INTERNAL": "Something went wrong. Please try again.",
+    "INVALID_CREDENTIALS": "The email or password is wrong.",
+    "SESSION_EXPIRED": "Your session has ended. Please sign in again.",
+    "ACCOUNT_SUSPENDED": "This account is suspended. Please contact support.",
+    "MFA_CODE_INVALID": "The code is wrong or has expired.",
+    "MFA_SETUP_REQUIRED": "Set up the second security step first.",
+    "REAUTH_REQUIRED": "Please enter your password again.",
+    "CSRF_FAILED": "The request was not accepted. Reload the page and try again.",
+    "TOKEN_INVALID": "This link has expired or was already used.",
+    "WEAK_PASSWORD": "This password is easy to guess. Choose another one."
   },
   "more": {
     "title": "Settings",
