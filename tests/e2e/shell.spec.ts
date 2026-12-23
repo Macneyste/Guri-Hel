@@ -22,7 +22,15 @@ async function expectAccessible(page: Page) {
 }
 
 for (const theme of ['light', 'dark']) {
-  for (const path of ['/', '/more', '/ui-kit', '/missing']) {
+  for (const path of [
+    '/',
+    '/account',
+    '/register',
+    '/forgot-password',
+    '/more',
+    '/ui-kit',
+    '/missing',
+  ]) {
     test(`${path} has no accessibility violations in ${theme}`, async ({ page }) => {
       await open(page, path, theme, 'so');
       await expectAccessible(page);
