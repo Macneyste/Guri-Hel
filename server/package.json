@@ -7,18 +7,23 @@
     "@gurihel/shared": "0.1.0",
     "express": "5.3.0",
     "helmet": "9.0.0",
+    "jose": "6.3.1",
     "mongoose": "9.13.4",
+    "nodemailer": "10.6.6",
     "pino": "10.4.0",
     "pino-http": "11.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
+    "@types/nodemailer": "8.0.2",
     "@types/supertest": "7.2.1",
     "supertest": "7.3.2"
   },
   "scripts": {
     "dev": "tsx watch --conditions=gurihel-source --env-file-if-exists=../.env src/server.ts",
+    "demo:accounts": "tsx --conditions=gurihel-source --env-file-if-exists=../.env src/scripts/demo-accounts.ts",
+    "admin:create": "tsx --conditions=gurihel-source --env-file-if-exists=../.env src/scripts/admin-create.ts",
     "seed": "tsx --conditions=gurihel-source --env-file-if-exists=../.env src/scripts/seed.ts"
   }
 }

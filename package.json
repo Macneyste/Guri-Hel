@@ -17,6 +17,8 @@
     "env:init": "node scripts/env-init.mjs",
     "db:up": "node scripts/db-up.mjs",
     "seed": "npm run seed -w server",
+    "demo:accounts": "npm run demo:accounts -w server",
+    "admin:create": "npm run admin:create -w server",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings=0",
