@@ -1,6 +1,5 @@
 import { adminUsersResponseSchema, auditResponseSchema, ROLES, type Role } from '@gurihel/shared';
 import { Router } from 'express';
-import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createMounts } from '../src/app.js';
 import { disconnectDatabase } from '../src/config/database.js';
@@ -95,7 +94,7 @@ describe('authorization matrix', () => {
         const address = path.replace('/api/v1', '').replace(':id', missing);
         const verb = method as 'get' | 'post' | 'patch' | 'delete';
         const res = await phones[actor].send(verb, address, verb === 'get' ? undefined : {});
-        const code = res.body.error?.code;
+        const code = String(res.body.error?.code);
         const expected =
           actor === 'guest'
             ? 'UNAUTHENTICATED'

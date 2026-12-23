@@ -78,9 +78,9 @@ export function createPolicies({
       }
       return authenticate(keys, token, 'mobile');
     }
-    const binding = SAFE_METHODS.has(req.method) ? undefined : assertSameSite(req);
     const token = cookies.read(req, 'access');
     if (!token) throw new AppError('UNAUTHENTICATED', 'Please sign in.');
+    const binding = SAFE_METHODS.has(req.method) ? undefined : assertSameSite(req);
     const auth = await authenticate(keys, token, 'web');
     if (binding !== undefined && binding !== auth.session._id.toHexString()) throw csrfFailed();
     return auth;

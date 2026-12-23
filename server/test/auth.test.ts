@@ -43,7 +43,7 @@ afterAll(async () => {
   await disconnectDatabase();
 });
 
-const errorOf = (res: request.Response) => [res.status, res.body.error?.code];
+const errorOf = (res: request.Response) => [res.status, String(res.body.error?.code)];
 
 describe('registration', () => {
   const input = {
@@ -397,7 +397,10 @@ describe('second step', () => {
 
     const start = async () => {
       const res = await new Phone(server.app).login(email);
-      expect(res.body.data).toEqual({ mfaRequired: true, challengeId: expect.any(String) });
+      expect(res.body.data).toEqual({
+        mfaRequired: true,
+        challengeId: String(res.body.data.challengeId),
+      });
       return String(res.body.data.challengeId);
     };
     const finish = (challengeId: string, code: string | undefined) =>
@@ -415,7 +418,8 @@ describe('second step', () => {
   it('allows five tries per sign-in', async () => {
     const { email } = await person();
     const { recoveryCodes } = await new Phone(server.app).loginWithMfa(email);
-    const { challengeId } = (await new Phone(server.app).login(email)).body.data;
+    const waiting = await new Phone(server.app).login(email);
+    const challengeId = String(waiting.body.data.challengeId);
     const guess = (code: string | undefined) =>
       new Phone(server.app).send('post', '/auth/mobile/mfa', { challengeId, code });
     for (let i = 0; i < 5; i += 1) expect((await guess('000000')).status).toBe(401);
