@@ -30,6 +30,7 @@ export class AppError extends Error {
     readonly code: ErrorCode,
     message: string,
     readonly fields?: Record<string, string[]>,
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'AppError';
@@ -77,5 +78,6 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
     },
     requestId: typeof req.id === 'string' ? req.id : 'unknown',
   };
+  if (failure.retryAfterSeconds) res.set('Retry-After', String(failure.retryAfterSeconds));
   res.status(STATUS[failure.code]).set('Cache-Control', 'no-store').json(body);
 };
