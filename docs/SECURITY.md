@@ -53,6 +53,30 @@ Only controls that exist in the code are listed. Later milestones extend this ta
 | Client build holds no secrets, source maps or development code                 | `scripts/check-client-build.mjs`, `client/vite.config.ts`                           | Runs in every `npm run build`                                         |
 | Client cannot import server code                                               | `eslint.config.js`                                                                  | `npm run lint`                                                        |
 | Dependencies wait 7 days and run no install scripts                            | `.npmrc`                                                                            | `npm ci` in CI                                                        |
+| Every API route names its access policy, or the server does not start          | `server/src/middleware/policy.ts`                                                   | `server/test/access.test.ts` (registry)                               |
+| Roles, checked for every private route and every kind of person                | `shared/src/permissions.ts`, `policy.ts`                                            | `access.test.ts` (matrix)                                             |
+| Staff routes stay closed without a second step                                 | `policy.ts`                                                                         | `access.test.ts`                                                      |
+| Role changes and suspension count at once, and one super admin always remains  | `server/src/modules/users/admin.routes.ts`                                          | `access.test.ts`                                                      |
+| Argon2id, a limited number of hashes at once, easy passwords refused           | `server/src/modules/auth/password.ts`                                               | `auth-parts.test.ts`                                                  |
+| Registration, reset and resend answer the same for known and unknown emails    | `auth.service.ts`, `server/src/jobs/outbox.ts`                                      | `server/test/auth.test.ts`                                            |
+| Email links are random, stored as a hash, used once and expire                 | `outbox.ts`, `auth.service.ts`                                                      | `auth.test.ts`                                                        |
+| Refresh tokens change on every use, and reuse ends the session                 | `session.service.ts`                                                                | `auth.test.ts`                                                        |
+| HttpOnly cookies on the website, no token in an answer to a browser            | `cookies.ts`, `auth.routes.ts`                                                      | `auth.test.ts`                                                        |
+| CSRF: exact origin, fetch metadata and a signed token bound to the session     | `policy.ts`                                                                         | `auth.test.ts`                                                        |
+| Encrypted second-step secrets, each code used once, hashed recovery codes      | `mfa.service.ts`, `keys.ts`, `totp.ts`                                              | `auth.test.ts`, `auth-parts.test.ts`                                  |
+| Limits kept in MongoDB, with a growing wait and no permanent lockout           | `server/src/middleware/rate-limit.ts`                                               | `auth.test.ts` (limits)                                               |
+| Audit log that refuses changes in the application                              | `server/src/modules/audit/audit.ts`                                                 | `access.test.ts`                                                      |
+
+## Known limits of the account system
+
+- Someone who registers an email can then try to sign in with their own new password, and so learn whether the address was free. Closing this would mean refusing sign-in before the email is verified. Registration is limited to 10 per hour per address instead.
+- The sign-in wait applies to one account from one address. An account also has a wide limit of 60 tries in 15 minutes from everywhere, so an attacker can delay its owner for at most that time.
+- The audit log is protected in the application. A person with direct database access can still change it.
+- Not built yet: changing the email, deleting the account, alerts for unusual sign-ins, a CAPTCHA adapter, and limits on public search.
+
+## Changing a secret
+
+Move the old value of `JWT_ACCESS_SECRET`, `CSRF_SECRET` or `MFA_ENCRYPTION_KEY` to the setting with `_PREVIOUS` at the end and set a new one. Old access and CSRF tokens end within a session. Second-step secrets are not encrypted again by themselves, so keep the previous MFA key until everyone has set up a new secret.
 
 ## Password length
 

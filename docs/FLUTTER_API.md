@@ -23,27 +23,37 @@ The app gets tokens in the response body. The website gets cookies instead and n
 
 These routes need `Authorization: Bearer <accessToken>` and are shared with the website:
 
-| Request                      | Body                          | Answer                                                            |
-| ---------------------------- | ----------------------------- | ----------------------------------------------------------------- |
-| `GET /auth/me`               |                               | `user`                                                            |
-| `PATCH /auth/me`             | `name` and/or `locale`        | `user`                                                            |
-| `POST /auth/logout`          |                               | 204                                                               |
-| `GET /auth/sessions`         |                               | List of `{ id, device, channel, current, createdAt, lastSeenAt }` |
-| `DELETE /auth/sessions/:id`  |                               | 204. Signs out one device.                                        |
-| `DELETE /auth/sessions`      |                               | 204. Signs out every other device.                                |
-| `POST /auth/change-password` | `currentPassword`, `password` | 204. Signs out every other device.                                |
-| `POST /auth/reauthenticate`  | `password`, `code`?           | 204. Needed when an action answers `REAUTH_REQUIRED`.             |
-| `POST /auth/mfa/setup`       |                               | `{ secret, otpauthUrl }`                                          |
-| `POST /auth/mfa/enable`      | `code`                        | `{ recoveryCodes }`, shown once                                   |
-| `POST /auth/mfa/disable`     |                               | 204. Not possible for staff.                                      |
-| `GET /admin/users`           | query `role`, `cursor`        | Staff only                                                        |
-| `GET /admin/audit-logs`      | query `cursor`                | Staff only                                                        |
+| Request                      | Body                          | Answer                                                                                              |
+| ---------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| `GET /auth/me`               |                               | `user`                                                                                              |
+| `PATCH /auth/me`             | `name` and/or `locale`        | `user`                                                                                              |
+| `POST /auth/logout`          |                               | 204                                                                                                 |
+| `GET /auth/sessions`         |                               | List of `{ id, device, channel, current, createdAt, lastSeenAt }`                                   |
+| `DELETE /auth/sessions/:id`  |                               | 204. Signs out one device.                                                                          |
+| `DELETE /auth/sessions`      |                               | 204. Signs out every other device.                                                                  |
+| `POST /auth/change-password` | `currentPassword`, `password` | 204. Signs out every other device.                                                                  |
+| `POST /auth/reauthenticate`  | `password`, `code`?           | 204. Needed when an action answers `REAUTH_REQUIRED`.                                               |
+| `POST /auth/mfa/setup`       |                               | `{ secret, otpauthUrl }`                                                                            |
+| `POST /auth/mfa/enable`      | `code`                        | `{ recoveryCodes, tokens }`. The codes are shown once. Save `tokens`, because the old session ends. |
+| `POST /auth/mfa/disable`     |                               | 204. Not possible for staff.                                                                        |
+| `GET /admin/users`           | query `role`, `cursor`        | Staff only                                                                                          |
+| `GET /admin/audit-logs`      | query `cursor`                | Staff only                                                                                          |
 
 `user` is `{ id, name, email, emailVerified, role, locale, mfaEnabled, mfaSetupRequired }`. Roles are `customer`, `owner`, `agent`, `admin`, `super_admin`.
 
 An unverified person can sign in. Show a notice while `emailVerified` is false. Email links open the website.
 
 A new password needs 12 to 128 characters, and 15 for staff. There are no symbol rules.
+
+## Test accounts
+
+`npm run demo:accounts` makes one account for each role in the development database and prints new random passwords. It also saves them in `.local/demo-accounts.txt`, which Git ignores. Running it again replaces the passwords.
+
+Staff accounts start without a second step, so `mfaSetupRequired` is true and the `/admin` routes answer `MFA_SETUP_REQUIRED` until it is set up.
+
+To run the server: `npm install`, `npm run env:init`, `npm run db:up`, `npm run seed`, `npm run dev`. Emails are not sent in development. Each one is saved as a text file in `.local/mail`.
+
+Five wrong passwords in a row start a wait of 30 seconds that doubles each time. A correct password clears it.
 
 ## Token rules for the app
 

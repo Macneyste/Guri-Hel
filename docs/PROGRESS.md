@@ -2,6 +2,20 @@
 
 Newest milestone first. "Passed" means the command was run and its result was seen.
 
+## M3: accounts and security (server ready, website pages in progress)
+
+What works on the server:
+
+- Registration, sign-in, sign-out, email verification, password reset and change, session list.
+- Cookies with CSRF protection for the website, and separate token routes for the phone app (`docs/FLUTTER_API.md`).
+- A second sign-in step with an authenticator app and recovery codes, required for staff.
+- Five roles, an access policy on every route, account management for staff, and an audit log.
+- `npm run demo:accounts` and `npm run admin:create`.
+
+Checked on 23 December 2026: 166 tests passed. They include the role matrix, refresh token reuse, CSRF and the second step. All five demo accounts signed in, refreshed and signed out on the running server.
+
+Not done: the website pages for all of this, sending through a real mail server, `admin:create` with a real terminal, and the gaps listed in `docs/SECURITY.md`.
+
 ## M2: discovery (in progress)
 
 What works: the site opens in Mogadishu with a real, labelled OpenStreetMap map, its 20 districts and 83 public demo listings. Thirteen more cities can be chosen. List, filters, sorting, paging, city counts, listing details, map pins, preview and "search this area" work. A guest finds GH-000130 in the browser through Garoowe, Kiro, Guri.

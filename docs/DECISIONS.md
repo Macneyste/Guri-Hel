@@ -57,3 +57,15 @@ The brief names Mapbox, which needs an account and a token. The owner asked for 
 ## 14. Mogadishu is the launch city
 
 An address without a city opens Mogadishu, and `city=all` means the whole country. Another city needs one entry in `seed-data.ts`. District centers come from OpenStreetMap. It does not have Gubadley, Daarusalaam and Garasbaaley yet, so these three can be chosen but have no label or demo listings.
+
+## 15. The phone app signs in through its own routes
+
+The brief keeps bearer tokens off until the mobile phase, which the owner started on 2026-12-23. `/auth/mobile` returns tokens and refuses any request with a browser header. A website session cannot be used as an app session, or the other way round. Production needs `MOBILE_AUTH_ENABLED=true`.
+
+## 16. People may register as a customer or an owner
+
+Every listing is reviewed before it is published, so an owner account gives no public power by itself. Agent and staff roles come only from a super admin.
+
+## 17. Argon2id comes from Node
+
+Node 24.7 and later include it, so no native package is needed. The settings are 32 MiB, two passes and one lane, above the minimum in the brief.

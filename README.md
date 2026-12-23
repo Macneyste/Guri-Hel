@@ -23,17 +23,19 @@ Without Docker or a local MongoDB, create a MongoDB Atlas cluster and put its ad
 
 ## Commands
 
-| Command             | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | Runs the client on 5173 and the API on 5000, with reload        |
-| `npm run env:init`  | Creates `.env` with new random secrets                          |
-| `npm run db:up`     | Starts the local MongoDB replica set on port 27018              |
-| `npm run lint`      | Checks code rules and the client/server boundary                |
-| `npm run typecheck` | Checks types in all workspaces                                  |
-| `npm test`          | Runs unit and API tests against the local MongoDB               |
-| `npm run test:e2e`  | Runs browser tests; first run `npx playwright install chromium` |
-| `npm run build`     | Builds everything for production                                |
-| `npm start`         | Runs the production build; needs production settings            |
+| Command                 | What it does                                                    |
+| ----------------------- | --------------------------------------------------------------- |
+| `npm run dev`           | Runs the client on 5173 and the API on 5000, with reload        |
+| `npm run env:init`      | Creates `.env` with new random secrets                          |
+| `npm run db:up`         | Starts the local MongoDB replica set on port 27018              |
+| `npm run demo:accounts` | Makes one test account per role and prints the passwords        |
+| `npm run admin:create`  | Asks for the first super admin                                  |
+| `npm run lint`          | Checks code rules and the client/server boundary                |
+| `npm run typecheck`     | Checks types in all workspaces                                  |
+| `npm test`              | Runs unit and API tests against the local MongoDB               |
+| `npm run test:e2e`      | Runs browser tests; first run `npx playwright install chromium` |
+| `npm run build`         | Builds everything for production                                |
+| `npm start`             | Runs the production build; needs production settings            |
 
 ## Layout
 
