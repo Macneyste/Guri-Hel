@@ -4,6 +4,9 @@ import { connectDatabase, disconnectDatabase, isDatabaseReady } from './config/d
 import { EnvError, loadEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
 import { createShutdown } from './config/shutdown.js';
+import { createMailer } from './integrations/mail.js';
+import { startOutbox } from './jobs/outbox.js';
+import { UserModel } from './modules/users/user.model.js';
 
 async function main() {
   const env = loadEnv(process.env);
@@ -19,6 +22,13 @@ async function main() {
     await connectDatabase(env);
   } catch (error) {
     logger.fatal({ err: error }, 'cannot reach MongoDB; locally, run "npm run db:up" first');
+    process.exitCode = 1;
+    await disconnectDatabase();
+    return;
+  }
+
+  if (env.isProduction && (await UserModel.exists({ demo: true }))) {
+    logger.fatal('demo accounts exist in this database; remove them before going live');
     process.exitCode = 1;
     await disconnectDatabase();
     return;
@@ -43,7 +53,13 @@ async function main() {
   server.headersTimeout = 15_000;
   server.keepAliveTimeout = 65_000;
 
-  const shutdown = createShutdown({ server, logger, cleanup: [disconnectDatabase] });
+  const stopOutbox = startOutbox({
+    sendMail: createMailer(env, fileURLToPath(new URL('../../.local/mail', import.meta.url))),
+    logger,
+    appUrl: env.publicAppUrl,
+  });
+
+  const shutdown = createShutdown({ server, logger, cleanup: [stopOutbox, disconnectDatabase] });
   for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => void shutdown());
 }
 

@@ -1,17 +1,12 @@
 import type { ListQuery, MapQuery, Sort } from '@gurihel/shared';
-import mongoose, { type QueryFilter, type Types } from 'mongoose';
+import type { QueryFilter, Types } from 'mongoose';
 import { z } from 'zod';
+import { op } from '../../config/query.js';
 import { AppError } from '../../middleware/errors.js';
 import { CityModel, DistrictModel } from '../locations/location.models.js';
 import type { PropertyRecord } from './property.model.js';
 
 export type PropertyFilter = QueryFilter<PropertyRecord>;
-
-/**
- * `sanitizeFilter` turns every operator into a plain value. This marks one operator that our own
- * code wrote. Never pass an object that came from a request.
- */
-const op = <Operator extends object>(operator: Operator) => mongoose.trusted(operator);
 
 /** The one definition of a listing the public may see. Every public query starts from it. */
 export function publiclyVisible(now = new Date()): PropertyFilter {
