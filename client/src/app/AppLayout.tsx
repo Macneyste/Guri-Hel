@@ -1,4 +1,4 @@
-import { House, Menu } from 'lucide-react';
+import { House, Menu, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { cx } from '../ui/cx';
@@ -7,6 +7,7 @@ import { ToastProvider } from '../ui/Toast';
 
 // A tab is added here in the milestone that builds its page, so no tab leads nowhere.
 const TABS = [
+  { to: '/account', key: 'account', Icon: UserRound },
   { to: '/', key: 'properties', Icon: House },
   { to: '/more', key: 'more', Icon: Menu },
 ] as const;

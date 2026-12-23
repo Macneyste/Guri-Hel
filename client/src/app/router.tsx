@@ -1,5 +1,12 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { AccountPage } from '../features/account/AccountPage';
 import { SettingsPage } from '../features/account/SettingsPage';
+import {
+  ForgotPasswordPage,
+  RegisterPage,
+  ResetPasswordPage,
+  VerifyEmailPage,
+} from '../features/auth/AuthPages';
 import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
 import { PropertyPage } from '../features/properties/PropertyPage';
 import { AppLayout } from './AppLayout';
@@ -22,6 +29,11 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: DiscoveryPage },
       { path: 'property/:codeSlug', Component: PropertyPage },
+      { path: 'account', Component: AccountPage },
+      { path: 'register', Component: RegisterPage },
+      { path: 'forgot-password', Component: ForgotPasswordPage },
+      { path: 'reset-password', Component: ResetPasswordPage },
+      { path: 'verify-email', Component: VerifyEmailPage },
       { path: 'more', Component: SettingsPage },
       ...developmentRoutes,
       { path: '*', Component: NotFoundPage },
