@@ -11,8 +11,12 @@ const SECRET_NAMES = [
 ] as const;
 type SecretName = (typeof SECRET_NAMES)[number];
 
+/** Secrets that can be replaced without ending every session: the old value still verifies. */
+const ROTATING_NAMES = ['JWT_ACCESS_SECRET', 'CSRF_SECRET', 'MFA_ENCRYPTION_KEY'] as const;
+
 const PLACEHOLDER = /change[-_ ]?me|example|placeholder|secret123|your[-_ ]/i;
 
+const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
 const optionalSecret = z.string().min(MIN_SECRET_LENGTH).optional();
 
 /** True for "https://host" with no path, wildcard or trailing slash. */
@@ -48,6 +52,17 @@ const rawSchema = z.object({
   MFA_ENCRYPTION_KEY: optionalSecret,
   LOCATION_PRIVACY_SECRET: optionalSecret,
   ANALYTICS_HASH_SECRET: optionalSecret,
+  JWT_ACCESS_SECRET_PREVIOUS: optionalSecret,
+  CSRF_SECRET_PREVIOUS: optionalSecret,
+  MFA_ENCRYPTION_KEY_PREVIOUS: optionalSecret,
+  MOBILE_AUTH_ENABLED: flag.optional(),
+  BREACHED_PASSWORD_CHECK: flag.default(false),
+  RATE_LIMIT_MULTIPLIER: z.coerce.number().min(0.1).max(100).default(1),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  MAIL_FROM: z.string().max(200).optional(),
 });
 
 const DEV_APP_URL = 'http://localhost:5173';
@@ -65,6 +80,13 @@ export interface Env {
   trustProxyHops: number;
   passwordMinLength: number;
   secrets: Record<SecretName, string>;
+  previousSecrets: Partial<Record<SecretName, string>>;
+  /** Sign-in routes that return tokens to the phone app. */
+  mobileAuthEnabled: boolean;
+  breachedPasswordCheck: boolean;
+  rateLimitMultiplier: number;
+  /** Missing in development, where messages are saved as files and never sent. */
+  smtp?: { host: string; port: number; from: string; user?: string; password?: string };
   /** Secrets that were missing in development and generated for this process only. */
   generatedSecrets: SecretName[];
 }
@@ -115,6 +137,25 @@ export function loadEnv(source: Record<string, string | undefined>): Env {
     trustProxyHops: raw.TRUST_PROXY_HOPS,
     passwordMinLength: raw.PASSWORD_MIN_LENGTH,
     secrets,
+    previousSecrets: Object.fromEntries(
+      ROTATING_NAMES.flatMap((name) => {
+        const value = raw[`${name}_PREVIOUS`];
+        return value ? [[name, value]] : [];
+      }),
+    ),
+    mobileAuthEnabled: raw.MOBILE_AUTH_ENABLED ?? !isProduction,
+    breachedPasswordCheck: raw.BREACHED_PASSWORD_CHECK,
+    rateLimitMultiplier: raw.RATE_LIMIT_MULTIPLIER,
+    ...(raw.SMTP_HOST &&
+      raw.MAIL_FROM && {
+        smtp: {
+          host: raw.SMTP_HOST,
+          port: raw.SMTP_PORT,
+          from: raw.MAIL_FROM,
+          ...(raw.SMTP_USER && { user: raw.SMTP_USER }),
+          ...(raw.SMTP_PASSWORD && { password: raw.SMTP_PASSWORD }),
+        },
+      }),
     generatedSecrets,
   };
 }
@@ -123,6 +164,12 @@ function findProductionProblems(raw: z.infer<typeof rawSchema>): string[] {
   const problems: string[] = [];
   if (!raw.MONGODB_URI) problems.push('MONGODB_URI: required in production');
   if (!raw.PUBLIC_APP_URL) problems.push('PUBLIC_APP_URL: required in production');
+
+  if (!raw.SMTP_HOST) problems.push('SMTP_HOST: required in production, so account emails arrive');
+  if (!raw.MAIL_FROM) problems.push('MAIL_FROM: required in production');
+  if (raw.RATE_LIMIT_MULTIPLIER > 5) {
+    problems.push('RATE_LIMIT_MULTIPLIER: at most 5 in production');
+  }
 
   for (const name of ['PUBLIC_APP_URL', 'CLIENT_URL'] as const) {
     if (raw[name] && !raw[name].startsWith('https://')) problems.push(`${name}: must use https`);

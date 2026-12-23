@@ -107,7 +107,11 @@ export const mfaSetupResponseSchema = answer(
   z.strictObject({ secret: z.string(), otpauthUrl: z.string() }),
 );
 export const recoveryCodesResponseSchema = answer(
-  z.strictObject({ recoveryCodes: z.array(z.string()) }),
+  z.strictObject({
+    recoveryCodes: z.array(z.string()),
+    /** Only for the phone app: turning on the second step starts a new session. */
+    tokens: accessSchema.extend({ refreshToken: secretTokenSchema }).optional(),
+  }),
 );
 
 export const adminUserSchema = userSchema.extend({
